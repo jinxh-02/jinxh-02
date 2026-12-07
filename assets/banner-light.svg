@@ -1,0 +1,150 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 196" width="880" height="196" role="img" aria-label="jinxh-02 personal profile banner">
+  <defs>
+    <linearGradient id="bg-light" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F7FAFC"/>
+      <stop offset="55%" stop-color="#EEF3F7"/>
+      <stop offset="100%" stop-color="#E4ECF4"/>
+    </linearGradient>
+
+    <radialGradient id="glow-lapis-l" cx="84%" cy="18%" r="48%">
+      <stop offset="0%" stop-color="#1E40AF" stop-opacity="0.14"/>
+      <stop offset="65%" stop-color="#7CE3EE" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#EEF3F7" stop-opacity="0"/>
+    </radialGradient>
+
+    <radialGradient id="glow-cyan-l" cx="15%" cy="52%" r="36%">
+      <stop offset="0%" stop-color="#7CE3EE" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#F7FAFC" stop-opacity="0"/>
+    </radialGradient>
+
+    <linearGradient id="accent-bar-l" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#1E40AF"/>
+      <stop offset="55%" stop-color="#0EA5B7"/>
+      <stop offset="100%" stop-color="#7CE3EE" stop-opacity="0"/>
+    </linearGradient>
+
+    <linearGradient id="mountain-back-l" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#B8C7D9" stop-opacity="0.52"/>
+      <stop offset="100%" stop-color="#E9EEF2" stop-opacity="0.06"/>
+    </linearGradient>
+
+    <linearGradient id="mountain-front-l" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#96A8BE" stop-opacity="0.42"/>
+      <stop offset="100%" stop-color="#E4ECF4" stop-opacity="0.14"/>
+    </linearGradient>
+
+    <linearGradient id="lapis-gem-l" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7CE3EE"/>
+      <stop offset="38%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#1D358F"/>
+    </linearGradient>
+
+    <pattern id="arch-grid-l" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#14171C" stroke-opacity="0.045" stroke-width="1"/>
+    </pattern>
+
+    <clipPath id="card-clip-l">
+      <rect x="1" y="1" width="878" height="194" rx="14"/>
+    </clipPath>
+  </defs>
+
+  <style>
+    .blink {
+      animation: blinkCursor 1.25s steps(1, end) infinite;
+    }
+    .pulse-dot {
+      animation: pulseSoft 3.2s ease-in-out infinite;
+    }
+    .float-slow {
+      animation: floatY 5.5s ease-in-out infinite;
+    }
+    .rain-1 {
+      animation: rainFall 4.2s linear infinite;
+    }
+    .rain-2 {
+      animation: rainFall 5.4s linear 1.8s infinite;
+    }
+    @keyframes blinkCursor {
+      0%, 52% { opacity: 1; }
+      53%, 100% { opacity: 0.1; }
+    }
+    @keyframes pulseSoft {
+      0%, 100% { opacity: 0.95; }
+      50% { opacity: 0.35; }
+    }
+    @keyframes floatY {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    @keyframes rainFall {
+      0% { opacity: 0; transform: translateY(-18px); }
+      20% { opacity: 0.45; }
+      80% { opacity: 0.25; }
+      100% { opacity: 0; transform: translateY(42px); }
+    }
+  </style>
+
+  <g clip-path="url(#card-clip-l)">
+    <!-- Frost-White Canvas & Misty Ambient Glows -->
+    <rect width="880" height="196" fill="url(#bg-light)"/>
+    <rect width="880" height="196" fill="url(#arch-grid-l)"/>
+    <rect width="880" height="196" fill="url(#glow-lapis-l)"/>
+    <rect width="880" height="196" fill="url(#glow-cyan-l)"/>
+
+    <!-- Architectural Steel-and-Glass Window Lines (Right) -->
+    <g stroke="#14171C" stroke-opacity="0.09" stroke-width="1">
+      <line x1="595" y1="0" x2="595" y2="196"/>
+      <line x1="712" y1="0" x2="712" y2="196"/>
+      <line x1="818" y1="0" x2="818" y2="196"/>
+      <line x1="540" y1="138" x2="880" y2="138"/>
+    </g>
+
+    <!-- Rain-Misted Alpine Mountain Silhouette -->
+    <path d="M 480 196 L 575 112 L 622 142 L 698 76 L 764 128 L 826 88 L 880 124 L 880 196 Z" fill="url(#mountain-back-l)"/>
+    <path d="M 545 196 L 635 126 L 682 152 L 758 98 L 824 146 L 880 112 L 880 196 Z" fill="url(#mountain-front-l)"/>
+    <polyline points="698,76 720,94 740,109" fill="none" stroke="#1E40AF" stroke-opacity="0.28" stroke-width="1.2"/>
+
+    <!-- Whisper-Quiet Rain Streaks on Glass -->
+    <g stroke="#1E40AF" stroke-linecap="round">
+      <line class="rain-1" x1="654" y1="34" x2="650" y2="56" stroke-width="1" stroke-opacity="0.30"/>
+      <line class="rain-2" x1="744" y1="26" x2="740" y2="48" stroke-width="1" stroke-opacity="0.24"/>
+      <line class="rain-1" x1="836" y1="42" x2="833" y2="60" stroke-width="1" stroke-opacity="0.22"/>
+    </g>
+
+    <circle class="float-slow" cx="628" cy="54" r="1.8" fill="#1E40AF" fill-opacity="0.35"/>
+    <circle class="float-slow" cx="536" cy="40" r="1.3" fill="#0EA5B7" fill-opacity="0.45"/>
+
+    <!-- Top Technical Hairline & Corner Tick Marks -->
+    <rect x="0" y="0" width="880" height="2.2" fill="url(#accent-bar-l)" opacity="0.9"/>
+    <path d="M 20 26 L 20 18 L 28 18" fill="none" stroke="#1E40AF" stroke-opacity="0.45" stroke-width="1.2"/>
+    <path d="M 860 170 L 860 178 L 852 178" fill="none" stroke="#1E40AF" stroke-opacity="0.45" stroke-width="1.2"/>
+
+    <!-- OC Signature Emblem: Obsidian Hollow Triangle + Lapis Lazuli Gem -->
+    <g transform="translate(56, 56)">
+      <circle cx="42" cy="42" r="40" fill="#FFFFFF" fill-opacity="0.75" stroke="#8C96A3" stroke-opacity="0.35" stroke-width="1"/>
+      <circle cx="42" cy="42" r="33" fill="none" stroke="#1E40AF" stroke-opacity="0.18" stroke-width="1" stroke-dasharray="4 4"/>
+      <polygon points="42,14 68,58 16,58" fill="none" stroke="#14171C" stroke-width="2.4" stroke-linejoin="round"/>
+      <polygon points="42,21 61,54 23,54" fill="none" stroke="#0EA5B7" stroke-opacity="0.55" stroke-width="1" stroke-linejoin="round"/>
+      <polygon points="42,32 49,44 42,53 35,44" fill="url(#lapis-gem-l)" stroke="#14171C" stroke-opacity="0.35" stroke-width="0.8"/>
+      <circle cx="40.5" cy="40.5" r="1.4" fill="#FFFFFF" fill-opacity="0.95"/>
+    </g>
+
+    <!-- Main Identity Typography -->
+    <g transform="translate(168, 52)">
+      <circle class="pulse-dot" cx="5" cy="7" r="3.2" fill="#1E40AF"/>
+      <text x="17" y="11" fill="#57606A" font-family="'JetBrains Mono','Cascadia Code','Fira Code',ui-monospace,SFMono-Regular,Consolas,monospace" font-size="11.5" letter-spacing="2.2">
+        PERSONAL ARCHIVE // 02
+      </text>
+
+      <text x="0" y="59" fill="#14171C" font-family="'Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif" font-size="44" font-weight="700" letter-spacing="1.2">jinxh-02<tspan class="blink" fill="#1E40AF" dx="4" font-weight="400">_</tspan></text>
+
+      <rect x="0" y="72" width="230" height="2" rx="1" fill="url(#accent-bar-l)"/>
+
+      <text x="0" y="100" fill="#46515E" font-family="'Segoe UI','Microsoft YaHei',-apple-system,BlinkMacSystemFont,sans-serif" font-size="14.5" letter-spacing="0.4">
+        AI Agents · Embedded Hardware · Local-First Tools
+      </text>
+    </g>
+  </g>
+
+  <rect x="0.75" y="0.75" width="878.5" height="194.5" rx="14" fill="none" stroke="#8C96A3" stroke-opacity="0.38" stroke-width="1.2"/>
+</svg>
