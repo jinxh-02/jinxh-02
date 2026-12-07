@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./assets/hero-banner.png" width="100%" alt="jinxh-02 banner" />
+  <img src="./assets/hero-banner.webp" width="100%" alt="jinxh-02 banner" />
 </p>
 
 ### ✦ Hi, I'm jinxh-02
