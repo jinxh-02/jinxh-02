@@ -16,7 +16,7 @@
 
 ---
 
-<img src="./assets/oc-portrait.png" align="right" width="215" alt="jinxh-02" />
+<img src="./assets/oc-portrait.png" align="right" width="265" alt="jinxh-02" />
 
 ### ✦ Currently Tinkering
 
@@ -24,6 +24,12 @@
 - **Embedded & Hardware** — 刚入坑 ESP32-S3，正边查资料边慢慢折腾一块带屏小键盘
 - **Local-First Tools** — 给自己写点轻量、本地运行的个人效率小工具，够用就好
 - **Side Projects** — 偶尔也会做点桌游卡面之类的小创意网页，纯属自己开心
+
+<br />
+
+---
+
+<br />
 
 ### ✦ Tech Stack & Playground
 
@@ -51,7 +57,15 @@
 ### ✦ AI Token Activity
 
 <p align="center">
-  <img src="./assets/oc-peek.png" width="215" alt="jinxh-02 peeking" /><br />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/jinxh-02/jinxh-02/output/token-today-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/jinxh-02/jinxh-02/output/token-today-light.svg" />
+    <img src="https://raw.githubusercontent.com/jinxh-02/jinxh-02/output/token-today-dark.svg" width="36%" alt="Today's AI Token Usage" />
+  </picture>&nbsp;<img src="./assets/oc-peek.png" width="24%" alt="jinxh-02 peeking" />&nbsp;<picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/jinxh-02/jinxh-02/output/token-7d-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/jinxh-02/jinxh-02/output/token-7d-light.svg" />
+    <img src="https://raw.githubusercontent.com/jinxh-02/jinxh-02/output/token-7d-dark.svg" width="36%" alt="Last 7 Days AI Token Trend" />
+  </picture><br />
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/jinxh-02/jinxh-02/output/token-heatmap-dark.svg" />
     <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/jinxh-02/jinxh-02/output/token-heatmap-light.svg" />

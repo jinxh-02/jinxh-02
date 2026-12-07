@@ -323,8 +323,262 @@ def build_svg(
 '''
 
 
+def format_tokens_compact(n: int) -> str:
+    if n <= 0:
+        return "0"
+    if n >= 1_000_000_000:
+        return f"{n / 1_000_000_000:.1f}B"
+    if n >= 100_000_000:
+        return f"{n / 1_000_000:.0f}M"
+    if n >= 1_000_000:
+        return f"{n / 1_000_000:.1f}M"
+    if n >= 10_000:
+        return f"{n / 1_000:.0f}K"
+    if n >= 1_000:
+        return f"{n / 1_000:.1f}K"
+    return str(n)
+
+
+def build_today_svg(
+    daily: dict[dt.date, int],
+    today: dt.date,
+    theme_name: str,
+) -> str:
+    """Build compact left-flank card showing Today's Token Usage vs 7-day average."""
+    t = THEMES[theme_name]
+    width = 328
+    height = 168
+
+    today_tokens = daily.get(today, 0)
+    yesterday = today - dt.timedelta(days=1)
+    yesterday_tokens = daily.get(yesterday, 0)
+
+    last7 = [daily.get(today - dt.timedelta(days=i), 0) for i in range(7)]
+    avg_7d = int(round(sum(last7) / 7))
+    peak_7d = max(last7) if last7 else 0
+
+    if today_tokens == 0:
+        badge_text = "NEW DAY"
+        badge_fill = t["stat_bg"]
+        badge_text_fill = t["muted"]
+    elif avg_7d > 0:
+        pct = int(round((today_tokens - avg_7d) * 100 / avg_7d))
+        sign = "+" if pct >= 0 else ""
+        badge_text = f"{sign}{pct}% VS 7D"
+        badge_fill = t["stat_bg"]
+        badge_text_fill = t["accent"] if pct >= 0 else t["muted"]
+    else:
+        badge_text = "ACTIVE"
+        badge_fill = t["stat_bg"]
+        badge_text_fill = t["accent"]
+
+    # Progress bar: Today vs 7-day peak (smooth visual indicator)
+    bar_x = 20
+    bar_y = 92
+    bar_w = width - 40
+    bar_h = 6
+    ratio = (today_tokens / peak_7d) if peak_7d > 0 else 0.0
+    fill_w = max(8.0, min(float(bar_w), bar_w * ratio)) if today_tokens > 0 else 0.0
+
+    # Two bottom mini-stat boxes
+    sub_y = 112
+    sub_h = 40
+    sub_gap = 10
+    sub_w = (width - 40 - sub_gap) // 2
+    sub_cards = [
+        (20, "YESTERDAY", format_tokens(yesterday_tokens)),
+        (20 + sub_w + sub_gap, "7D DAILY AVG", format_tokens(avg_7d)),
+    ]
+    sub_nodes = []
+    for sx, lbl, val in sub_cards:
+        sub_nodes.append(
+            f'<g transform="translate({sx}, {sub_y})">'
+            f'<rect width="{sub_w}" height="{sub_h}" rx="8" fill="{t["stat_bg"]}" '
+            f'stroke="{t["stat_border"]}" stroke-width="1"/>'
+            f'<text x="11" y="15" fill="{t["subtle"]}" '
+            f'font-family="\'JetBrains Mono\',ui-monospace,Consolas,monospace" '
+            f'font-size="8.5" letter-spacing="0.8">{lbl}</text>'
+            f'<text x="11" y="32" fill="{t["title"]}" '
+            f'font-family="\'Segoe UI\',-apple-system,sans-serif" '
+            f'font-size="13.5" font-weight="600">{val}</text>'
+            f'</g>'
+        )
+
+    bar_fill_node = (
+        f'<rect x="{bar_x}" y="{bar_y}" width="{fill_w:.1f}" height="{bar_h}" rx="3" fill="url(#td-bar-{theme_name})"/>'
+        if fill_w > 0 else ""
+    )
+
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" height="{height}" role="img" aria-label="Today AI Token Usage">
+  <defs>
+    <linearGradient id="td-bg-{theme_name}" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="{t['bg_start']}"/>
+      <stop offset="55%" stop-color="{t['bg_mid']}"/>
+      <stop offset="100%" stop-color="{t['bg_end']}"/>
+    </linearGradient>
+    <linearGradient id="td-top-{theme_name}" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="{t['accent']}"/>
+      <stop offset="65%" stop-color="#1E40AF"/>
+      <stop offset="100%" stop-color="#1E40AF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="td-bar-{theme_name}" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#1E40AF"/>
+      <stop offset="100%" stop-color="{t['accent']}"/>
+    </linearGradient>
+    <clipPath id="td-clip-{theme_name}">
+      <rect x="1" y="1" width="{width - 2}" height="{height - 2}" rx="12"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#td-clip-{theme_name})">
+    <rect width="{width}" height="{height}" fill="url(#td-bg-{theme_name})"/>
+    <rect x="0" y="0" width="{width}" height="2" fill="url(#td-top-{theme_name})" opacity="0.85"/>
+
+    <!-- Header -->
+    <circle cx="23" cy="25" r="3" fill="{t['accent']}"/>
+    <text x="33" y="29" fill="{t['title']}" font-family="'Segoe UI',-apple-system,sans-serif" font-size="13.5" font-weight="600" letter-spacing="0.2">
+      Today's Tokens
+    </text>
+    <text x="{width - 20}" y="28" text-anchor="end" fill="{t['subtle']}" font-family="'JetBrains Mono',ui-monospace,Consolas,monospace" font-size="9.5">
+      {today.strftime('%m-%d')} UTC+8
+    </text>
+
+    <!-- Primary Metric + Delta Pill -->
+    <text x="20" y="74" fill="{t['title']}" font-family="'Segoe UI',-apple-system,sans-serif" font-size="30" font-weight="700" letter-spacing="-0.4">
+      {format_tokens(today_tokens)}
+    </text>
+    <g transform="translate({width - 108}, 52)">
+      <rect width="88" height="22" rx="6" fill="{badge_fill}" stroke="{t['stat_border']}" stroke-width="1"/>
+      <text x="44" y="14.5" text-anchor="middle" fill="{badge_text_fill}" font-family="'JetBrains Mono',ui-monospace,Consolas,monospace" font-size="9" font-weight="600" letter-spacing="0.4">
+        {badge_text}
+      </text>
+    </g>
+
+    <!-- Progress vs 7D Peak -->
+    <rect x="{bar_x}" y="{bar_y}" width="{bar_w}" height="{bar_h}" rx="3" fill="{t['levels'][0]}"/>
+    {bar_fill_node}
+
+    <!-- Sub Metrics -->
+    {''.join(sub_nodes)}
+  </g>
+
+  <rect x="0.75" y="0.75" width="{width - 1.5}" height="{height - 1.5}" rx="12" fill="none" stroke="{t['border']}" stroke-opacity="{t['border_opacity']}" stroke-width="1.1"/>
+</svg>
+'''
+
+
+def build_7d_svg(
+    daily: dict[dt.date, int],
+    today: dt.date,
+    theme_name: str,
+) -> str:
+    """Build compact right-flank card showing Last 7 Days Token Trend bar chart."""
+    t = THEMES[theme_name]
+    width = 328
+    height = 168
+
+    days = [today - dt.timedelta(days=i) for i in range(6, -1, -1)]
+    vals = [daily.get(d, 0) for d in days]
+    total_7d = sum(vals)
+    max_val = max(vals) if vals else 0
+    avg_val = total_7d / 7.0
+
+    thresholds = compute_thresholds([v for v in vals if v > 0])
+
+    chart_x = 22
+    chart_w = width - 44
+    chart_top = 64
+    chart_bottom = 136
+    chart_h = chart_bottom - chart_top
+    slot_w = chart_w / 7.0
+    bar_w = 24.0
+
+    # Average dashed guideline
+    avg_line = ""
+    if max_val > 0 and avg_val > 0:
+        avg_y = chart_bottom - (avg_val / max_val) * chart_h
+        avg_line = (
+            f'<line x1="{chart_x - 2}" y1="{avg_y:.1f}" x2="{chart_x + chart_w + 2}" y2="{avg_y:.1f}" '
+            f'stroke="{t["muted"]}" stroke-opacity="0.32" stroke-width="1" stroke-dasharray="3 3"/>'
+        )
+
+    bar_nodes: list[str] = []
+    for idx, (day, val) in enumerate(zip(days, vals)):
+        cx = chart_x + idx * slot_w + slot_w / 2.0
+        bx = cx - bar_w / 2.0
+        if max_val > 0 and val > 0:
+            bh = max(7.0, (val / max_val) * chart_h)
+            lvl = level_for(val, thresholds)
+            fill = t["accent"] if val == max_val else t["levels"][max(2, lvl)]
+        else:
+            bh = 4.0
+            fill = t["levels"][0]
+        by = chart_bottom - bh
+
+        is_today = (day == today)
+        day_lbl = "Today" if is_today else day.strftime("%m/%d")
+        day_fill = t["accent"] if is_today else t["subtle"]
+        val_lbl = format_tokens_compact(val) if val > 0 else "–"
+        val_fill = t["title"] if (val == max_val and val > 0) else t["muted"]
+
+        bar_nodes.append(
+            f'<rect x="{bx:.1f}" y="{by:.1f}" width="{bar_w:.1f}" height="{bh:.1f}" rx="4.5" fill="{fill}">'
+            f'<title>{day.isoformat()}: {format_tokens(val)} tokens</title></rect>'
+            f'<text x="{cx:.1f}" y="{by - 5:.1f}" text-anchor="middle" fill="{val_fill}" '
+            f'font-family="\'JetBrains Mono\',ui-monospace,Consolas,monospace" font-size="8.5">{val_lbl}</text>'
+            f'<text x="{cx:.1f}" y="{chart_bottom + 16:.1f}" text-anchor="middle" fill="{day_fill}" '
+            f'font-family="\'JetBrains Mono\',ui-monospace,Consolas,monospace" font-size="8.5" '
+            f'font-weight="{"600" if is_today else "400"}">{day_lbl}</text>'
+        )
+
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" height="{height}" role="img" aria-label="Last 7 Days AI Token Trend">
+  <defs>
+    <linearGradient id="w7-bg-{theme_name}" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="{t['bg_start']}"/>
+      <stop offset="55%" stop-color="{t['bg_mid']}"/>
+      <stop offset="100%" stop-color="{t['bg_end']}"/>
+    </linearGradient>
+    <linearGradient id="w7-top-{theme_name}" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#1E40AF" stop-opacity="0"/>
+      <stop offset="35%" stop-color="#1E40AF"/>
+      <stop offset="100%" stop-color="{t['accent']}"/>
+    </linearGradient>
+    <clipPath id="w7-clip-{theme_name}">
+      <rect x="1" y="1" width="{width - 2}" height="{height - 2}" rx="12"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#w7-clip-{theme_name})">
+    <rect width="{width}" height="{height}" fill="url(#w7-bg-{theme_name})"/>
+    <rect x="0" y="0" width="{width}" height="2" fill="url(#w7-top-{theme_name})" opacity="0.85"/>
+
+    <!-- Header -->
+    <circle cx="23" cy="25" r="3" fill="{t['accent']}"/>
+    <text x="33" y="29" fill="{t['title']}" font-family="'Segoe UI',-apple-system,sans-serif" font-size="13.5" font-weight="600" letter-spacing="0.2">
+      Last 7 Days
+    </text>
+    <text x="{width - 20}" y="29" text-anchor="end" fill="{t['accent']}" font-family="'Segoe UI',-apple-system,sans-serif" font-size="15" font-weight="700">
+      {format_tokens(total_7d)}
+    </text>
+    <text x="20" y="44" fill="{t['subtle']}" font-family="'JetBrains Mono',ui-monospace,Consolas,monospace" font-size="8.5" letter-spacing="0.8">
+      DAILY TRAFFIC · 7D ROLLING WINDOW
+    </text>
+
+    <!-- Baseline & Average Guide -->
+    <line x1="{chart_x - 2}" y1="{chart_bottom + 0.5:.1f}" x2="{chart_x + chart_w + 2}" y2="{chart_bottom + 0.5:.1f}" stroke="{t['stat_border']}" stroke-width="1"/>
+    {avg_line}
+
+    <!-- 7-Day Bars -->
+    {''.join(bar_nodes)}
+  </g>
+
+  <rect x="0.75" y="0.75" width="{width - 1.5}" height="{height - 1.5}" rx="12" fill="none" stroke="{t['border']}" stroke-opacity="{t['border_opacity']}" stroke-width="1.1"/>
+</svg>
+'''
+
+
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Generate AI Token Activity SVG heatmaps.")
+    parser = argparse.ArgumentParser(description="Generate AI Token Activity SVG heatmaps and summary cards.")
     parser.add_argument("--out-dir", default="dist", help="Output directory for SVGs.")
     args = parser.parse_args()
 
@@ -342,14 +596,18 @@ def main() -> int:
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    for theme_name, filename in [
-        ("dark", "token-heatmap-dark.svg"),
-        ("light", "token-heatmap-light.svg"),
-    ]:
-        svg = build_svg(daily, today, theme_name, summary)
-        (out_dir / filename).write_text(svg, encoding="utf-8")
+    for theme_name in ("dark", "light"):
+        (out_dir / f"token-heatmap-{theme_name}.svg").write_text(
+            build_svg(daily, today, theme_name, summary), encoding="utf-8"
+        )
+        (out_dir / f"token-today-{theme_name}.svg").write_text(
+            build_today_svg(daily, today, theme_name), encoding="utf-8"
+        )
+        (out_dir / f"token-7d-{theme_name}.svg").write_text(
+            build_7d_svg(daily, today, theme_name), encoding="utf-8"
+        )
 
-    print(f"Generated dark & light heatmaps in {out_dir} ({len(daily)} active days).")
+    print(f"Generated dark & light heatmaps + today/7d cards in {out_dir} ({len(daily)} active days).")
     return 0
 
 
