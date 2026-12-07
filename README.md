@@ -54,13 +54,13 @@
 
 ---
 
-### ✦ Contribution Activity
+### ✦ AI Token Activity
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/jinxh-02/jinxh-02/output/github-snake-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/jinxh-02/jinxh-02/output/github-snake.svg" />
-    <img src="https://raw.githubusercontent.com/jinxh-02/jinxh-02/output/github-snake-dark.svg" alt="Contribution snake" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/jinxh-02/jinxh-02/output/token-heatmap-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/jinxh-02/jinxh-02/output/token-heatmap-light.svg" />
+    <img src="https://raw.githubusercontent.com/jinxh-02/jinxh-02/output/token-heatmap-dark.svg" width="100%" alt="AI Token Activity Heatmap" />
   </picture>
 </p>
 

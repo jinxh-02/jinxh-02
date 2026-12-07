@@ -1,0 +1,34 @@
+name: Update AI Token heatmap
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Generate dark & light token heatmaps
+        env:
+          TOKEN_MONITOR_URL: ${{ secrets.TOKEN_MONITOR_URL }}
+          TOKEN_MONITOR_SECRET: ${{ secrets.TOKEN_MONITOR_SECRET }}
+        run: python scripts/generate_token_heatmap.py --out-dir dist
+
+      - name: Publish SVGs to output branch
+        uses: crazy-max/ghaction-github-pages@v4
+        with:
+          target_branch: output
+          build_dir: dist
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
