@@ -1,12 +1,6 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./assets/banner-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="./assets/banner-light.svg" />
-    <img src="./assets/banner-dark.svg" width="100%" alt="jinxh-02 banner" />
-  </picture>
+  <img src="./assets/hero-banner.png" width="100%" alt="jinxh-02 banner" />
 </p>
-
-<img src="./assets/oc-portrait.png" align="right" width="205" alt="jinxh-02" />
 
 ### ✦ Hi, I'm jinxh-02
 
@@ -20,9 +14,9 @@
 ◈ Status    边学边做 · 慢悠悠填坑中 · 欢迎交流
 ```
 
-<br clear="right" />
-
 ---
+
+<img src="./assets/oc-portrait.png" align="right" width="190" alt="jinxh-02" />
 
 ### ✦ Currently Tinkering
 
@@ -30,6 +24,8 @@
 - **Embedded & Hardware** — 刚入坑 ESP32-S3，正边查资料边慢慢折腾一块带屏小键盘
 - **Local-First Tools** — 给自己写点轻量、本地运行的个人效率小工具，够用就好
 - **Side Projects** — 偶尔也会做点桌游卡面之类的小创意网页，纯属自己开心
+
+<br clear="right" />
 
 ---
 
