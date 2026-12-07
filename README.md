@@ -16,7 +16,7 @@
 
 ---
 
-<img src="./assets/oc-portrait.png" align="right" width="190" alt="jinxh-02" />
+<img src="./assets/oc-portrait.png" align="right" width="215" alt="jinxh-02" />
 
 ### ✦ Currently Tinkering
 
@@ -25,13 +25,9 @@
 - **Local-First Tools** — 给自己写点轻量、本地运行的个人效率小工具，够用就好
 - **Side Projects** — 偶尔也会做点桌游卡面之类的小创意网页，纯属自己开心
 
-<br clear="right" />
-
----
-
 ### ✦ Tech Stack & Playground
 
-<p align="center">
+<p>
   <img src="https://img.shields.io/badge/Python-14171C?style=flat-square&logo=python&logoColor=7CE3EE" alt="Python" />
   <img src="https://img.shields.io/badge/TypeScript-14171C?style=flat-square&logo=typescript&logoColor=7CE3EE" alt="TypeScript" />
   <img src="https://img.shields.io/badge/JavaScript-14171C?style=flat-square&logo=javascript&logoColor=7CE3EE" alt="JavaScript" />
@@ -40,13 +36,15 @@
   <img src="https://img.shields.io/badge/HTML%20%26%20CSS-14171C?style=flat-square&logo=html5&logoColor=7CE3EE" alt="HTML & CSS" />
 </p>
 
-<p align="center">
+<p>
   <img src="https://img.shields.io/badge/AI%20Agents%20%26%20MCP-1E40AF?style=flat-square&logo=modelcontextprotocol&logoColor=E9EEF2" alt="AI Agents & MCP" />
   <img src="https://img.shields.io/badge/ESP32--S3%20%26%20Embedded-1E40AF?style=flat-square&logo=espressif&logoColor=E9EEF2" alt="ESP32-S3" />
   <img src="https://img.shields.io/badge/Hardware%20%26%20Macropad-232830?style=flat-square&logo=kicad&logoColor=7CE3EE" alt="Hardware" />
   <img src="https://img.shields.io/badge/Git-232830?style=flat-square&logo=git&logoColor=7CE3EE" alt="Git" />
   <img src="https://img.shields.io/badge/Linux-232830?style=flat-square&logo=linux&logoColor=7CE3EE" alt="Linux" />
 </p>
+
+<br clear="right" />
 
 ---
 
