@@ -51,6 +51,7 @@
 ### ✦ AI Token Activity
 
 <p align="center">
+  <img src="./assets/oc-peek.png" width="215" alt="jinxh-02 peeking" /><br />
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/jinxh-02/jinxh-02/output/token-heatmap-dark.svg" />
     <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/jinxh-02/jinxh-02/output/token-heatmap-light.svg" />
