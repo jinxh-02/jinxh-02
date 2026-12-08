@@ -1,9 +1,8 @@
 name: Update AI Token heatmap
 
 on:
-  schedule:
-    # UTC 00:13-16:43 every 30m = CST (UTC+8) 08:13-00:43 (34 runs/day, off-peak minutes :13/:43)
-    - cron: "13,43 0-16 * * *"
+  # Scheduled 30-min sync (08:00-00:30 CST) is driven by dedicated Seoul server systemd timer.
+  # Keep manual dispatch here as a fallback trigger.
   workflow_dispatch:
 
 permissions:
