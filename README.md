@@ -77,5 +77,5 @@
 </p>
 
 <p align="center">
-  <sub>✦ Soldering circuits by day, tinkering with AI &amp; games by night — 欢迎路过来串门 ✦</sub>
+  <sub>✦ Built with curiosity and an endless love for Gemini ✦</sub>
 </p>
