@@ -7,16 +7,23 @@
 主业画板子搞硬件的 **02 年硬件工程师**（医疗电子 & 消费电子方向），业余沉迷 **AI、数据分析、3D 打印、摄影、游戏与二次元**～  
 平时一边和原理图、PCB、单片机打交道，一边折腾 AI 生图、设计与各种顺手的小工具，欢迎同好路过来串门交流！
 
-```text
-◈ Role       Hardware Engineer · 医疗电子 & 消费电子
-◈ Hardware   STM32 · ESP32 · Cadence · PADS · KiCad · JLCEDA · 3D Printing
-◈ Software   C · Python · MATLAB · Data Analysis · AI Image & Design
-◈ Offline    Photography · Gaming · ACG
-```
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/profile-card-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="./assets/profile-card-light.svg" />
+    <img src="./assets/profile-card-dark.svg" width="100%" alt="jinxh-02 Hardware Engineer Specification" />
+  </picture>
+</p>
 
----
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/divider-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="./assets/divider-light.svg" />
+    <img src="./assets/divider-dark.svg" width="100%" alt="" />
+  </picture>
+</p>
 
-<img src="./assets/oc-portrait.png" align="right" width="265" alt="jinxh-02" />
+<img src="./assets/oc-portrait.png" align="right" width="272" alt="jinxh-02" />
 
 ### ✦ Currently Tinkering
 
@@ -27,32 +34,21 @@
 
 ### ✦ Tech Stack & Playground
 
-<p>
-  <img src="https://img.shields.io/badge/STM32-14171C?style=flat-square&logo=stmicroelectronics&logoColor=7CE3EE" alt="STM32" />
-  <img src="https://img.shields.io/badge/ESP32-14171C?style=flat-square&logo=espressif&logoColor=7CE3EE" alt="ESP32" />
-  <img src="https://img.shields.io/badge/Cadence-14171C?style=flat-square" alt="Cadence" />
-  <img src="https://img.shields.io/badge/PADS-14171C?style=flat-square&logo=siemens&logoColor=7CE3EE" alt="PADS" />
-  <img src="https://img.shields.io/badge/KiCad-14171C?style=flat-square&logo=kicad&logoColor=7CE3EE" alt="KiCad" />
-  <img src="https://img.shields.io/badge/JLCEDA-14171C?style=flat-square&logo=easyeda&logoColor=7CE3EE" alt="JLCEDA" />
-</p>
-
-<p>
-  <img src="https://img.shields.io/badge/C-232830?style=flat-square&logo=c&logoColor=7CE3EE" alt="C" />
-  <img src="https://img.shields.io/badge/Python-232830?style=flat-square&logo=python&logoColor=7CE3EE" alt="Python" />
-  <img src="https://img.shields.io/badge/MATLAB-232830?style=flat-square" alt="MATLAB" />
-  <img src="https://img.shields.io/badge/Data%20Analysis-1E40AF?style=flat-square&logo=pandas&logoColor=E9EEF2" alt="Data Analysis" />
-</p>
-
-<p>
-  <img src="https://img.shields.io/badge/AI%20Agents%20%26%20MCP-1E40AF?style=flat-square&logo=modelcontextprotocol&logoColor=E9EEF2" alt="AI Agents & MCP" />
-  <img src="https://img.shields.io/badge/AI%20Image%20Gen-1E40AF?style=flat-square&logo=huggingface&logoColor=E9EEF2" alt="AI Image Gen" />
-  <img src="https://img.shields.io/badge/3D%20Printing-232830?style=flat-square&logo=printables&logoColor=7CE3EE" alt="3D Printing" />
-  <img src="https://img.shields.io/badge/Photography-232830?style=flat-square&logo=unsplash&logoColor=7CE3EE" alt="Photography" />
-</p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/tech-stack-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="./assets/tech-stack-light.svg" />
+  <img src="./assets/tech-stack-dark.svg" width="540" alt="Tech Stack and Playground" />
+</picture>
 
 <br clear="right" />
 
----
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/divider-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="./assets/divider-light.svg" />
+    <img src="./assets/divider-dark.svg" width="100%" alt="" />
+  </picture>
+</p>
 
 ### ✦ AI Token Activity
 

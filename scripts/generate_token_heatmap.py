@@ -301,6 +301,22 @@ def build_svg(
     <clipPath id="hm-clip-{theme_name}">
       <rect x="1" y="1" width="{width - 2}" height="{height - 2}" rx="12"/>
     </clipPath>
+    <style>
+      .live-dot {{ animation: hmPulse 3.4s ease-in-out infinite; }}
+      .grid-fade {{ animation: hmFade 560ms cubic-bezier(0.22, 1, 0.36, 1) both; }}
+      @keyframes hmPulse {{
+        0%, 100% {{ opacity: 1; }}
+        50% {{ opacity: 0.38; }}
+      }}
+      @keyframes hmFade {{
+        from {{ opacity: 0; }}
+        to {{ opacity: 1; }}
+      }}
+      @media (prefers-reduced-motion: reduce) {{
+        .live-dot {{ animation: none; }}
+        .grid-fade {{ animation: hmFade 160ms ease-out both; }}
+      }}
+    </style>
   </defs>
 
   <g clip-path="url(#hm-clip-{theme_name})">
@@ -308,7 +324,7 @@ def build_svg(
     <rect x="0" y="0" width="{width}" height="2.2" fill="url(#hm-top-{theme_name})" opacity="0.88"/>
 
     <!-- Header Title -->
-    <circle cx="28" cy="30" r="3.4" fill="{t['accent']}"/>
+    <circle class="live-dot" cx="28" cy="30" r="3.4" fill="{t['accent']}"/>
     <text x="41" y="35" fill="{t['title']}" font-family="'Segoe UI',-apple-system,BlinkMacSystemFont,sans-serif" font-size="16" font-weight="700" letter-spacing="0.2">
       AI Token Activity
     </text>
@@ -324,7 +340,7 @@ def build_svg(
     {''.join(dow_labels)}
 
     <!-- Heatmap Cells -->
-    <g>
+    <g class="grid-fade">
       {''.join(rects)}
     </g>
 
@@ -378,7 +394,7 @@ def build_today_svg(
     fill_w = max(8.0, min(float(bar_w), bar_w * ratio)) if today_tokens > 0 else 0.0
 
     bar_fill_node = (
-        f'<rect x="{bar_x}" y="{bar_y}" width="{fill_w:.1f}" height="{bar_h}" rx="3.25" fill="url(#td-bar-{theme_name})"/>'
+        f'<rect class="prog-bar" x="{bar_x}" y="{bar_y}" width="{fill_w:.1f}" height="{bar_h}" rx="3.25" fill="url(#td-bar-{theme_name})"/>'
         if fill_w > 0 else ""
     )
 
@@ -401,6 +417,29 @@ def build_today_svg(
     <clipPath id="td-clip-{theme_name}">
       <rect x="1" y="1" width="{width - 2}" height="{height - 2}" rx="12"/>
     </clipPath>
+    <style>
+      .live-dot {{ animation: tdPulse 3.4s ease-in-out infinite; }}
+      .prog-bar {{ transform-box: fill-box; transform-origin: left center; animation: tdBarIn 680ms cubic-bezier(0.22, 1, 0.36, 1) both; }}
+      .metric-in {{ animation: tdRise 500ms cubic-bezier(0.22, 1, 0.36, 1) both; }}
+      @keyframes tdPulse {{
+        0%, 100% {{ opacity: 1; }}
+        50% {{ opacity: 0.38; }}
+      }}
+      @keyframes tdBarIn {{
+        from {{ transform: scaleX(0.08); opacity: 0.4; }}
+        to {{ transform: scaleX(1); opacity: 1; }}
+      }}
+      @keyframes tdRise {{
+        from {{ opacity: 0; transform: translateY(4px); }}
+        to {{ opacity: 1; transform: translateY(0); }}
+      }}
+      @media (prefers-reduced-motion: reduce) {{
+        .live-dot {{ animation: none; }}
+        .prog-bar {{ animation: tdFadeOnly 160ms ease-out both; transform: none; }}
+        .metric-in {{ animation: tdFadeOnly 160ms ease-out both; transform: none; }}
+        @keyframes tdFadeOnly {{ from {{ opacity: 0; }} to {{ opacity: 1; }} }}
+      }}
+    </style>
   </defs>
 
   <g clip-path="url(#td-clip-{theme_name})">
@@ -408,7 +447,7 @@ def build_today_svg(
     <rect x="0" y="0" width="{width}" height="2.2" fill="url(#td-top-{theme_name})" opacity="0.88"/>
 
     <!-- Header -->
-    <circle cx="24" cy="25" r="3.4" fill="{t['accent']}"/>
+    <circle class="live-dot" cx="24" cy="25" r="3.4" fill="{t['accent']}"/>
     <text x="35" y="30" fill="{t['title']}" font-family="'Segoe UI',-apple-system,sans-serif" font-size="14.5" font-weight="700" letter-spacing="0.15">
       Today's Tokens
     </text>
@@ -417,7 +456,7 @@ def build_today_svg(
     </text>
 
     <!-- Primary Metric + High-Contrast Delta Pill -->
-    <text x="20" y="76" fill="{t['title']}" font-family="'Segoe UI',-apple-system,sans-serif" font-size="33" font-weight="700" letter-spacing="-0.5">
+    <text class="metric-in" x="20" y="76" fill="{t['title']}" font-family="'Segoe UI',-apple-system,sans-serif" font-size="33" font-weight="700" letter-spacing="-0.5">
       {format_tokens(today_tokens)}
     </text>
     <g transform="translate({width - 116}, 51)">
@@ -510,13 +549,14 @@ def build_7d_svg(
         val_lbl = format_tokens_compact(val) if val > 0 else "–"
         val_fill = t["title"] if (is_today or (val == max_val and val > 0)) else t["muted"]
 
+        delay_ms = idx * 45
         bar_nodes.append(
-            f'<rect x="{bx:.1f}" y="{by:.1f}" width="{bar_w:.1f}" height="{bh:.1f}" rx="4.5" fill="{fill}">'
+            f'<rect class="bar-rise" style="animation-delay:{delay_ms}ms" x="{bx:.1f}" y="{by:.1f}" width="{bar_w:.1f}" height="{bh:.1f}" rx="4.5" fill="{fill}">'
             f'<title>{day.isoformat()}: {format_tokens(val)} tokens</title></rect>'
         )
         # Halo stroke matches card background so dashed avg line never slices through text
         label_nodes.append(
-            f'<text x="{cx:.1f}" y="{by - 6:.1f}" text-anchor="middle" fill="{val_fill}" '
+            f'<text class="lbl-in" style="animation-delay:{delay_ms + 90}ms" x="{cx:.1f}" y="{by - 6:.1f}" text-anchor="middle" fill="{val_fill}" '
             f'stroke="{t["bg_mid"]}" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke" '
             f'font-family="\'JetBrains Mono\',ui-monospace,Consolas,monospace" font-size="10" font-weight="600">{val_lbl}</text>'
             f'<text x="{cx:.1f}" y="{chart_bottom + 17:.1f}" text-anchor="middle" fill="{day_fill}" '
@@ -539,6 +579,28 @@ def build_7d_svg(
     <clipPath id="w7-clip-{theme_name}">
       <rect x="1" y="1" width="{width - 2}" height="{height - 2}" rx="12"/>
     </clipPath>
+    <style>
+      .live-dot {{ animation: w7Pulse 3.4s ease-in-out infinite; }}
+      .bar-rise {{ transform-box: fill-box; transform-origin: center bottom; animation: w7BarUp 560ms cubic-bezier(0.22, 1, 0.36, 1) both; }}
+      .lbl-in {{ animation: w7Fade 400ms cubic-bezier(0.22, 1, 0.36, 1) both; }}
+      @keyframes w7Pulse {{
+        0%, 100% {{ opacity: 1; }}
+        50% {{ opacity: 0.38; }}
+      }}
+      @keyframes w7BarUp {{
+        from {{ transform: scaleY(0.05); opacity: 0.35; }}
+        to {{ transform: scaleY(1); opacity: 1; }}
+      }}
+      @keyframes w7Fade {{
+        from {{ opacity: 0; }}
+        to {{ opacity: 1; }}
+      }}
+      @media (prefers-reduced-motion: reduce) {{
+        .live-dot {{ animation: none; }}
+        .bar-rise {{ animation: w7Fade 160ms ease-out both; transform: none; }}
+        .lbl-in {{ animation: w7Fade 160ms ease-out both; }}
+      }}
+    </style>
   </defs>
 
   <g clip-path="url(#w7-clip-{theme_name})">
@@ -546,7 +608,7 @@ def build_7d_svg(
     <rect x="0" y="0" width="{width}" height="2.2" fill="url(#w7-top-{theme_name})" opacity="0.88"/>
 
     <!-- Clean Header (No redundant subtitle clutter) -->
-    <circle cx="24" cy="25" r="3.4" fill="{t['accent']}"/>
+    <circle class="live-dot" cx="24" cy="25" r="3.4" fill="{t['accent']}"/>
     <text x="35" y="30" fill="{t['title']}" font-family="'Segoe UI',-apple-system,sans-serif" font-size="14.5" font-weight="700" letter-spacing="0.15">
       Last 7 Days
     </text>
