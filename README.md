@@ -34,7 +34,6 @@
   <img src="https://img.shields.io/badge/PADS-14171C?style=flat-square&logo=siemens&logoColor=7CE3EE" alt="PADS" />
   <img src="https://img.shields.io/badge/KiCad-14171C?style=flat-square&logo=kicad&logoColor=7CE3EE" alt="KiCad" />
   <img src="https://img.shields.io/badge/JLCEDA-14171C?style=flat-square&logo=easyeda&logoColor=7CE3EE" alt="JLCEDA" />
-  <img src="https://img.shields.io/badge/3D%20Printing-232830?style=flat-square&logo=printables&logoColor=7CE3EE" alt="3D Printing" />
 </p>
 
 <p>
@@ -42,8 +41,12 @@
   <img src="https://img.shields.io/badge/Python-232830?style=flat-square&logo=python&logoColor=7CE3EE" alt="Python" />
   <img src="https://img.shields.io/badge/MATLAB-232830?style=flat-square" alt="MATLAB" />
   <img src="https://img.shields.io/badge/Data%20Analysis-1E40AF?style=flat-square&logo=pandas&logoColor=E9EEF2" alt="Data Analysis" />
+</p>
+
+<p>
   <img src="https://img.shields.io/badge/AI%20Agents%20%26%20MCP-1E40AF?style=flat-square&logo=modelcontextprotocol&logoColor=E9EEF2" alt="AI Agents & MCP" />
   <img src="https://img.shields.io/badge/AI%20Image%20Gen-1E40AF?style=flat-square&logo=huggingface&logoColor=E9EEF2" alt="AI Image Gen" />
+  <img src="https://img.shields.io/badge/3D%20Printing-232830?style=flat-square&logo=printables&logoColor=7CE3EE" alt="3D Printing" />
   <img src="https://img.shields.io/badge/Photography-232830?style=flat-square&logo=unsplash&logoColor=7CE3EE" alt="Photography" />
 </p>
 
