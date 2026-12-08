@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate dark & light AI Token Activity heatmap SVGs from Token Monitor Hub."""
+"""Generate dark & light AI Token Activity heatmap and summary SVGs from Token Monitor Hub."""
 
 from __future__ import annotations
 
@@ -14,34 +14,37 @@ from typing import Any
 
 TZ_CN = dt.timezone(dt.timedelta(hours=8))
 
+# High-contrast OC frost/obsidian palettes (WCAG AA+ >= 7:1 for all labels & metadata)
 THEMES = {
     "dark": {
-        "bg_start": "#111419",
-        "bg_mid": "#14171C",
-        "bg_end": "#181F2A",
-        "border": "#8C96A3",
-        "border_opacity": "0.24",
-        "title": "#E9EEF2",
-        "muted": "#8C96A3",
-        "subtle": "#6E7887",
+        "bg_start": "#11151C",
+        "bg_mid": "#141922",
+        "bg_end": "#18202D",
+        "border": "#94A3B8",
+        "border_opacity": "0.28",
+        "divider": "#283344",
+        "title": "#F1F5F9",
+        "muted": "#C8D4E3",
+        "subtle": "#9FB0C4",
         "accent": "#7CE3EE",
-        "stat_bg": "#1B212B",
-        "stat_border": "#2B3442",
-        "levels": ["#1C212A", "#182A59", "#1E40AF", "#2B7FFF", "#7CE3EE"],
+        "badge_bg": "#152A38",
+        "badge_border": "#2E6075",
+        "levels": ["#1D2430", "#1A326B", "#1E40AF", "#3B82F6", "#7CE3EE"],
     },
     "light": {
-        "bg_start": "#F7FAFC",
-        "bg_mid": "#F2F6FA",
-        "bg_end": "#E8EFF6",
-        "border": "#8C96A3",
-        "border_opacity": "0.36",
-        "title": "#14171C",
-        "muted": "#57606A",
-        "subtle": "#6E7781",
+        "bg_start": "#F8FAFC",
+        "bg_mid": "#F3F7FB",
+        "bg_end": "#EAF1F8",
+        "border": "#94A3B8",
+        "border_opacity": "0.42",
+        "divider": "#D4E0EC",
+        "title": "#0F172A",
+        "muted": "#334155",
+        "subtle": "#475569",
         "accent": "#1E40AF",
-        "stat_bg": "#FFFFFF",
-        "stat_border": "#D4DEE8",
-        "levels": ["#E4EBF2", "#BEE7F3", "#7CE3EE", "#2563EB", "#1E40AF"],
+        "badge_bg": "#E0F2FE",
+        "badge_border": "#7DD3FC",
+        "levels": ["#E2E8F0", "#BAE6FD", "#7CE3EE", "#2563EB", "#1E40AF"],
     },
 }
 
@@ -61,6 +64,22 @@ def format_tokens(n: int) -> str:
     return str(n)
 
 
+def format_tokens_compact(n: int) -> str:
+    if n <= 0:
+        return "0"
+    if n >= 1_000_000_000:
+        return f"{n / 1_000_000_000:.1f}B"
+    if n >= 100_000_000:
+        return f"{n / 1_000_000:.0f}M"
+    if n >= 1_000_000:
+        return f"{n / 1_000_000:.1f}M"
+    if n >= 10_000:
+        return f"{n / 1_000:.0f}K"
+    if n >= 1_000:
+        return f"{n / 1_000:.1f}K"
+    return str(n)
+
+
 def fetch_history(hub_url: str, secret: str) -> dict[str, Any]:
     url = hub_url.rstrip("/") + "/api/history"
     req = urllib.request.Request(
@@ -68,7 +87,7 @@ def fetch_history(hub_url: str, secret: str) -> dict[str, Any]:
         headers={
             "Authorization": f"Bearer {secret}",
             "Accept": "application/json",
-            "User-Agent": "jinxh-02-token-heatmap/1.0",
+            "User-Agent": "jinxh-02-token-heatmap/2.0",
         },
     )
     proxy = os.environ.get("HTTPS_PROXY") or os.environ.get("https_proxy")
@@ -145,7 +164,6 @@ def build_svg(
     weeks = 53
 
     # Align grid so column 0 starts on a Sunday and the last column contains `today`
-    # Python weekday(): Mon=0..Sun=6 -> days since Sunday = (weekday + 1) % 7
     days_since_sunday = (today.weekday() + 1) % 7
     this_sunday = today - dt.timedelta(days=days_since_sunday)
     start_sunday = this_sunday - dt.timedelta(weeks=weeks - 1)
@@ -164,34 +182,32 @@ def build_svg(
     peak_tokens = max(window_vals) if window_vals else 0
     streak = compute_streak(daily, today)
 
-    # Prefer authoritative streak from summary only if local calc is 0 and summary has positive
     if streak == 0 and summary_hint and int(summary_hint.get("currentStreak") or 0) > 0:
         streak = int(summary_hint["currentStreak"])
 
-    # Layout metrics (880px wide to match profile banner 1:1)
+    # Layout metrics (880x228 for generous breathing room & crisp typography)
     width = 880
-    height = 220
-    grid_x = 54
-    grid_y = 82
-    cell = 12.2
+    height = 228
+    grid_x = 56
+    grid_y = 86
+    cell = 12.1
     gap = 3.0
     pitch = cell + gap
 
-    # Month labels (placed on first column where month changes, avoiding crowded overlap)
+    # Month labels
     month_labels: list[str] = []
     last_month = None
     last_label_x = -999.0
     for col in range(weeks):
         col_date = start_sunday + dt.timedelta(weeks=col)
-        # Pick the month of the first day in this week that is <= today
         if col_date > today:
             break
         if col_date.month != last_month:
             x = grid_x + col * pitch
-            if x - last_label_x >= 34:
+            if x - last_label_x >= 36:
                 month_labels.append(
-                    f'<text x="{x:.1f}" y="{grid_y - 9:.1f}" fill="{t["subtle"]}" '
-                    f'font-family="\'Segoe UI\',-apple-system,sans-serif" font-size="10.5">'
+                    f'<text x="{x:.1f}" y="{grid_y - 10:.1f}" fill="{t["subtle"]}" '
+                    f'font-family="\'Segoe UI\',-apple-system,sans-serif" font-size="11" font-weight="600">'
                     f'{MONTH_NAMES[col_date.month - 1]}</text>'
                 )
                 last_label_x = x
@@ -200,10 +216,10 @@ def build_svg(
     # Day-of-week labels (Mon=row 1, Wed=row 3, Fri=row 5)
     dow_labels = []
     for row_idx, label in [(1, "Mon"), (3, "Wed"), (5, "Fri")]:
-        y = grid_y + row_idx * pitch + cell - 2.2
+        y = grid_y + row_idx * pitch + cell - 1.8
         dow_labels.append(
             f'<text x="{grid_x - 10}" y="{y:.1f}" text-anchor="end" fill="{t["subtle"]}" '
-            f'font-family="\'Segoe UI\',-apple-system,sans-serif" font-size="10">{label}</text>'
+            f'font-family="\'Segoe UI\',-apple-system,sans-serif" font-size="11" font-weight="600">{label}</text>'
         )
 
     # Heatmap cells
@@ -224,46 +240,47 @@ def build_svg(
                 f'rx="2.6" fill="{fill}"><title>{tip}</title></rect>'
             )
 
-    # Legend swatches
-    legend_x = 746.0
-    legend_y = 197.0
+    # Legend swatches (crisp, aligned bottom-right)
+    legend_x = 736.0
+    legend_y = 203.0
     legend_items = [
-        f'<text x="{legend_x - 8:.1f}" y="{legend_y + 9.2:.1f}" text-anchor="end" '
-        f'fill="{t["subtle"]}" font-family="\'Segoe UI\',-apple-system,sans-serif" font-size="10">Less</text>'
+        f'<text x="{legend_x - 9:.1f}" y="{legend_y + 9.5:.1f}" text-anchor="end" '
+        f'fill="{t["subtle"]}" font-family="\'Segoe UI\',-apple-system,sans-serif" font-size="11" font-weight="600">Less</text>'
     ]
     for i, color in enumerate(t["levels"]):
-        lx = legend_x + i * 14.5
+        lx = legend_x + i * 15.0
         legend_items.append(
-            f'<rect x="{lx:.1f}" y="{legend_y:.1f}" width="11" height="11" rx="2.4" fill="{color}"/>'
+            f'<rect x="{lx:.1f}" y="{legend_y:.1f}" width="11.5" height="11.5" rx="2.5" fill="{color}"/>'
         )
     legend_items.append(
-        f'<text x="{legend_x + 5 * 14.5 + 5:.1f}" y="{legend_y + 9.2:.1f}" '
-        f'fill="{t["subtle"]}" font-family="\'Segoe UI\',-apple-system,sans-serif" font-size="10">More</text>'
+        f'<text x="{legend_x + 5 * 15.0 + 6:.1f}" y="{legend_y + 9.5:.1f}" '
+        f'fill="{t["subtle"]}" font-family="\'Segoe UI\',-apple-system,sans-serif" font-size="11" font-weight="600">More</text>'
     )
 
-    # Compact stat pills (top-right, restrained & scannable)
+    # Open, divider-separated summary strip (top-right, no nested boxes)
     stats = [
-        ("TOTAL", format_tokens(total_tokens)),
-        ("ACTIVE", f"{active_days}d"),
-        ("PEAK", format_tokens(peak_tokens)),
-        ("STREAK", f"{streak}d"),
+        ("TOTAL", format_tokens(total_tokens), t["title"]),
+        ("ACTIVE", f"{active_days}d", t["title"]),
+        ("PEAK", format_tokens(peak_tokens), t["accent"]),
+        ("STREAK", f"{streak}d", t["title"]),
     ]
-    pill_w = 96
-    pill_gap = 8
-    pills_start_x = width - 22 - (len(stats) * pill_w + (len(stats) - 1) * pill_gap)
-    pill_nodes: list[str] = []
-    for idx, (lbl, val) in enumerate(stats):
-        px = pills_start_x + idx * (pill_w + pill_gap)
-        pill_nodes.append(
-            f'<g transform="translate({px}, 18)">'
-            f'<rect width="{pill_w}" height="36" rx="8" fill="{t["stat_bg"]}" '
-            f'stroke="{t["stat_border"]}" stroke-width="1"/>'
-            f'<text x="11" y="13" fill="{t["subtle"]}" '
+    col_w = 96
+    strip_start_x = width - 24 - len(stats) * col_w
+    stat_nodes: list[str] = []
+    for idx, (lbl, val, val_fill) in enumerate(stats):
+        sx = strip_start_x + idx * col_w
+        if idx > 0:
+            stat_nodes.append(
+                f'<line x1="{sx - 10}" y1="22" x2="{sx - 10}" y2="52" stroke="{t["divider"]}" stroke-width="1"/>'
+            )
+        stat_nodes.append(
+            f'<g transform="translate({sx}, 19)">'
+            f'<text x="0" y="12" fill="{t["subtle"]}" '
             f'font-family="\'JetBrains Mono\',ui-monospace,Consolas,monospace" '
-            f'font-size="8.5" letter-spacing="0.9">{lbl}</text>'
-            f'<text x="11" y="29" fill="{t["title"]}" '
+            f'font-size="10.5" font-weight="600" letter-spacing="0.7">{lbl}</text>'
+            f'<text x="0" y="33" fill="{val_fill}" '
             f'font-family="\'Segoe UI\',-apple-system,sans-serif" '
-            f'font-size="13.5" font-weight="600">{val}</text>'
+            f'font-size="16" font-weight="700">{val}</text>'
             f'</g>'
         )
 
@@ -288,19 +305,19 @@ def build_svg(
 
   <g clip-path="url(#hm-clip-{theme_name})">
     <rect width="{width}" height="{height}" fill="url(#hm-bg-{theme_name})"/>
-    <rect x="0" y="0" width="{width}" height="2" fill="url(#hm-top-{theme_name})" opacity="0.8"/>
+    <rect x="0" y="0" width="{width}" height="2.2" fill="url(#hm-top-{theme_name})" opacity="0.88"/>
 
     <!-- Header Title -->
-    <circle cx="28" cy="29" r="3.2" fill="{t['accent']}"/>
-    <text x="40" y="33" fill="{t['title']}" font-family="'Segoe UI',-apple-system,BlinkMacSystemFont,sans-serif" font-size="15" font-weight="600" letter-spacing="0.3">
+    <circle cx="28" cy="30" r="3.4" fill="{t['accent']}"/>
+    <text x="41" y="35" fill="{t['title']}" font-family="'Segoe UI',-apple-system,BlinkMacSystemFont,sans-serif" font-size="16" font-weight="700" letter-spacing="0.2">
       AI Token Activity
     </text>
-    <text x="25" y="50" fill="{t['muted']}" font-family="'JetBrains Mono',ui-monospace,Consolas,monospace" font-size="10" letter-spacing="0.8">
-      LAST 52 WEEKS · DAILY TOKEN TRAFFIC
+    <text x="25" y="53" fill="{t['subtle']}" font-family="'JetBrains Mono',ui-monospace,Consolas,monospace" font-size="10.5" font-weight="600" letter-spacing="0.7">
+      52-WEEK DAILY TRAFFIC
     </text>
 
-    <!-- Restrained Summary Stat Pills -->
-    {''.join(pill_nodes)}
+    <!-- Open Divider-Separated Summary Strip -->
+    {''.join(stat_nodes)}
 
     <!-- Calendar Axis Labels -->
     {''.join(month_labels)}
@@ -312,7 +329,7 @@ def build_svg(
     </g>
 
     <!-- Footer Metadata & Legend -->
-    <text x="24" y="206" fill="{t['subtle']}" font-family="'JetBrains Mono',ui-monospace,Consolas,monospace" font-size="9.5">
+    <text x="24" y="213" fill="{t['subtle']}" font-family="'JetBrains Mono',ui-monospace,Consolas,monospace" font-size="10.5" font-weight="600">
       Updated {updated_str}
     </text>
     {''.join(legend_items)}
@@ -323,28 +340,12 @@ def build_svg(
 '''
 
 
-def format_tokens_compact(n: int) -> str:
-    if n <= 0:
-        return "0"
-    if n >= 1_000_000_000:
-        return f"{n / 1_000_000_000:.1f}B"
-    if n >= 100_000_000:
-        return f"{n / 1_000_000:.0f}M"
-    if n >= 1_000_000:
-        return f"{n / 1_000_000:.1f}M"
-    if n >= 10_000:
-        return f"{n / 1_000:.0f}K"
-    if n >= 1_000:
-        return f"{n / 1_000:.1f}K"
-    return str(n)
-
-
 def build_today_svg(
     daily: dict[dt.date, int],
     today: dt.date,
     theme_name: str,
 ) -> str:
-    """Build compact left-flank card showing Today's Token Usage vs 7-day average."""
+    """Build crisp, un-nested left-flank card showing Today's Token Usage vs 7-day average."""
     t = THEMES[theme_name]
     width = 328
     height = 168
@@ -359,53 +360,25 @@ def build_today_svg(
 
     if today_tokens == 0:
         badge_text = "NEW DAY"
-        badge_fill = t["stat_bg"]
         badge_text_fill = t["muted"]
     elif avg_7d > 0:
         pct = int(round((today_tokens - avg_7d) * 100 / avg_7d))
         sign = "+" if pct >= 0 else ""
         badge_text = f"{sign}{pct}% VS 7D"
-        badge_fill = t["stat_bg"]
         badge_text_fill = t["accent"] if pct >= 0 else t["muted"]
     else:
         badge_text = "ACTIVE"
-        badge_fill = t["stat_bg"]
         badge_text_fill = t["accent"]
 
-    # Progress bar: Today vs 7-day peak (smooth visual indicator)
     bar_x = 20
     bar_y = 92
     bar_w = width - 40
-    bar_h = 6
+    bar_h = 6.5
     ratio = (today_tokens / peak_7d) if peak_7d > 0 else 0.0
     fill_w = max(8.0, min(float(bar_w), bar_w * ratio)) if today_tokens > 0 else 0.0
 
-    # Two bottom mini-stat boxes
-    sub_y = 112
-    sub_h = 40
-    sub_gap = 10
-    sub_w = (width - 40 - sub_gap) // 2
-    sub_cards = [
-        (20, "YESTERDAY", format_tokens(yesterday_tokens)),
-        (20 + sub_w + sub_gap, "7D DAILY AVG", format_tokens(avg_7d)),
-    ]
-    sub_nodes = []
-    for sx, lbl, val in sub_cards:
-        sub_nodes.append(
-            f'<g transform="translate({sx}, {sub_y})">'
-            f'<rect width="{sub_w}" height="{sub_h}" rx="8" fill="{t["stat_bg"]}" '
-            f'stroke="{t["stat_border"]}" stroke-width="1"/>'
-            f'<text x="11" y="15" fill="{t["subtle"]}" '
-            f'font-family="\'JetBrains Mono\',ui-monospace,Consolas,monospace" '
-            f'font-size="8.5" letter-spacing="0.8">{lbl}</text>'
-            f'<text x="11" y="32" fill="{t["title"]}" '
-            f'font-family="\'Segoe UI\',-apple-system,sans-serif" '
-            f'font-size="13.5" font-weight="600">{val}</text>'
-            f'</g>'
-        )
-
     bar_fill_node = (
-        f'<rect x="{bar_x}" y="{bar_y}" width="{fill_w:.1f}" height="{bar_h}" rx="3" fill="url(#td-bar-{theme_name})"/>'
+        f'<rect x="{bar_x}" y="{bar_y}" width="{fill_w:.1f}" height="{bar_h}" rx="3.25" fill="url(#td-bar-{theme_name})"/>'
         if fill_w > 0 else ""
     )
 
@@ -432,34 +405,49 @@ def build_today_svg(
 
   <g clip-path="url(#td-clip-{theme_name})">
     <rect width="{width}" height="{height}" fill="url(#td-bg-{theme_name})"/>
-    <rect x="0" y="0" width="{width}" height="2" fill="url(#td-top-{theme_name})" opacity="0.85"/>
+    <rect x="0" y="0" width="{width}" height="2.2" fill="url(#td-top-{theme_name})" opacity="0.88"/>
 
     <!-- Header -->
-    <circle cx="23" cy="25" r="3" fill="{t['accent']}"/>
-    <text x="33" y="29" fill="{t['title']}" font-family="'Segoe UI',-apple-system,sans-serif" font-size="13.5" font-weight="600" letter-spacing="0.2">
+    <circle cx="24" cy="25" r="3.4" fill="{t['accent']}"/>
+    <text x="35" y="30" fill="{t['title']}" font-family="'Segoe UI',-apple-system,sans-serif" font-size="14.5" font-weight="700" letter-spacing="0.15">
       Today's Tokens
     </text>
-    <text x="{width - 20}" y="28" text-anchor="end" fill="{t['subtle']}" font-family="'JetBrains Mono',ui-monospace,Consolas,monospace" font-size="9.5">
+    <text x="{width - 20}" y="29" text-anchor="end" fill="{t['subtle']}" font-family="'JetBrains Mono',ui-monospace,Consolas,monospace" font-size="11" font-weight="600">
       {today.strftime('%m-%d')} UTC+8
     </text>
 
-    <!-- Primary Metric + Delta Pill -->
-    <text x="20" y="74" fill="{t['title']}" font-family="'Segoe UI',-apple-system,sans-serif" font-size="30" font-weight="700" letter-spacing="-0.4">
+    <!-- Primary Metric + High-Contrast Delta Pill -->
+    <text x="20" y="76" fill="{t['title']}" font-family="'Segoe UI',-apple-system,sans-serif" font-size="33" font-weight="700" letter-spacing="-0.5">
       {format_tokens(today_tokens)}
     </text>
-    <g transform="translate({width - 108}, 52)">
-      <rect width="88" height="22" rx="6" fill="{badge_fill}" stroke="{t['stat_border']}" stroke-width="1"/>
-      <text x="44" y="14.5" text-anchor="middle" fill="{badge_text_fill}" font-family="'JetBrains Mono',ui-monospace,Consolas,monospace" font-size="9" font-weight="600" letter-spacing="0.4">
+    <g transform="translate({width - 116}, 51)">
+      <rect width="96" height="24" rx="7" fill="{t['badge_bg']}" stroke="{t['badge_border']}" stroke-width="1"/>
+      <text x="48" y="15.8" text-anchor="middle" fill="{badge_text_fill}" font-family="'JetBrains Mono',ui-monospace,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="0.3">
         {badge_text}
       </text>
     </g>
 
     <!-- Progress vs 7D Peak -->
-    <rect x="{bar_x}" y="{bar_y}" width="{bar_w}" height="{bar_h}" rx="3" fill="{t['levels'][0]}"/>
+    <rect x="{bar_x}" y="{bar_y}" width="{bar_w}" height="{bar_h}" rx="3.25" fill="{t['levels'][0]}"/>
     {bar_fill_node}
 
-    <!-- Sub Metrics -->
-    {''.join(sub_nodes)}
+    <!-- Clean Divider-Separated Dual Metrics (No Nested Boxes) -->
+    <line x1="20" y1="112" x2="{width - 20}" y2="112" stroke="{t['divider']}" stroke-width="1"/>
+    <line x1="164" y1="120" x2="164" y2="154" stroke="{t['divider']}" stroke-width="1"/>
+
+    <text x="20" y="130" fill="{t['subtle']}" font-family="'JetBrains Mono',ui-monospace,Consolas,monospace" font-size="10.5" font-weight="600" letter-spacing="0.6">
+      YESTERDAY
+    </text>
+    <text x="20" y="152" fill="{t['title']}" font-family="'Segoe UI',-apple-system,sans-serif" font-size="16.5" font-weight="700">
+      {format_tokens(yesterday_tokens)}
+    </text>
+
+    <text x="180" y="130" fill="{t['subtle']}" font-family="'JetBrains Mono',ui-monospace,Consolas,monospace" font-size="10.5" font-weight="600" letter-spacing="0.6">
+      7D DAILY AVG
+    </text>
+    <text x="180" y="152" fill="{t['title']}" font-family="'Segoe UI',-apple-system,sans-serif" font-size="16.5" font-weight="700">
+      {format_tokens(avg_7d)}
+    </text>
   </g>
 
   <rect x="0.75" y="0.75" width="{width - 1.5}" height="{height - 1.5}" rx="12" fill="none" stroke="{t['border']}" stroke-opacity="{t['border_opacity']}" stroke-width="1.1"/>
@@ -472,7 +460,7 @@ def build_7d_svg(
     today: dt.date,
     theme_name: str,
 ) -> str:
-    """Build compact right-flank card showing Last 7 Days Token Trend bar chart."""
+    """Build clean right-flank 7-day trend chart with crisp labels and zero gridline collisions."""
     t = THEMES[theme_name]
     width = 328
     height = 168
@@ -485,24 +473,25 @@ def build_7d_svg(
 
     thresholds = compute_thresholds([v for v in vals if v > 0])
 
-    chart_x = 22
-    chart_w = width - 44
-    chart_top = 64
+    chart_x = 18
+    chart_w = width - 36
+    chart_top = 58
     chart_bottom = 136
     chart_h = chart_bottom - chart_top
     slot_w = chart_w / 7.0
     bar_w = 24.0
 
-    # Average dashed guideline
+    # Average dashed guideline rendered underneath bars & halo-backed labels
     avg_line = ""
     if max_val > 0 and avg_val > 0:
         avg_y = chart_bottom - (avg_val / max_val) * chart_h
         avg_line = (
-            f'<line x1="{chart_x - 2}" y1="{avg_y:.1f}" x2="{chart_x + chart_w + 2}" y2="{avg_y:.1f}" '
-            f'stroke="{t["muted"]}" stroke-opacity="0.32" stroke-width="1" stroke-dasharray="3 3"/>'
+            f'<line x1="{chart_x}" y1="{avg_y:.1f}" x2="{chart_x + chart_w}" y2="{avg_y:.1f}" '
+            f'stroke="{t["subtle"]}" stroke-opacity="0.34" stroke-width="1" stroke-dasharray="3 3"/>'
         )
 
     bar_nodes: list[str] = []
+    label_nodes: list[str] = []
     for idx, (day, val) in enumerate(zip(days, vals)):
         cx = chart_x + idx * slot_w + slot_w / 2.0
         bx = cx - bar_w / 2.0
@@ -519,16 +508,20 @@ def build_7d_svg(
         day_lbl = "Today" if is_today else day.strftime("%m/%d")
         day_fill = t["accent"] if is_today else t["subtle"]
         val_lbl = format_tokens_compact(val) if val > 0 else "–"
-        val_fill = t["title"] if (val == max_val and val > 0) else t["muted"]
+        val_fill = t["title"] if (is_today or (val == max_val and val > 0)) else t["muted"]
 
         bar_nodes.append(
             f'<rect x="{bx:.1f}" y="{by:.1f}" width="{bar_w:.1f}" height="{bh:.1f}" rx="4.5" fill="{fill}">'
             f'<title>{day.isoformat()}: {format_tokens(val)} tokens</title></rect>'
-            f'<text x="{cx:.1f}" y="{by - 5:.1f}" text-anchor="middle" fill="{val_fill}" '
-            f'font-family="\'JetBrains Mono\',ui-monospace,Consolas,monospace" font-size="8.5">{val_lbl}</text>'
-            f'<text x="{cx:.1f}" y="{chart_bottom + 16:.1f}" text-anchor="middle" fill="{day_fill}" '
-            f'font-family="\'JetBrains Mono\',ui-monospace,Consolas,monospace" font-size="8.5" '
-            f'font-weight="{"600" if is_today else "400"}">{day_lbl}</text>'
+        )
+        # Halo stroke matches card background so dashed avg line never slices through text
+        label_nodes.append(
+            f'<text x="{cx:.1f}" y="{by - 6:.1f}" text-anchor="middle" fill="{val_fill}" '
+            f'stroke="{t["bg_mid"]}" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke" '
+            f'font-family="\'JetBrains Mono\',ui-monospace,Consolas,monospace" font-size="10" font-weight="600">{val_lbl}</text>'
+            f'<text x="{cx:.1f}" y="{chart_bottom + 17:.1f}" text-anchor="middle" fill="{day_fill}" '
+            f'font-family="\'JetBrains Mono\',ui-monospace,Consolas,monospace" font-size="10" '
+            f'font-weight="{"700" if is_today else "600"}">{day_lbl}</text>'
         )
 
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" height="{height}" role="img" aria-label="Last 7 Days AI Token Trend">
@@ -550,26 +543,24 @@ def build_7d_svg(
 
   <g clip-path="url(#w7-clip-{theme_name})">
     <rect width="{width}" height="{height}" fill="url(#w7-bg-{theme_name})"/>
-    <rect x="0" y="0" width="{width}" height="2" fill="url(#w7-top-{theme_name})" opacity="0.85"/>
+    <rect x="0" y="0" width="{width}" height="2.2" fill="url(#w7-top-{theme_name})" opacity="0.88"/>
 
-    <!-- Header -->
-    <circle cx="23" cy="25" r="3" fill="{t['accent']}"/>
-    <text x="33" y="29" fill="{t['title']}" font-family="'Segoe UI',-apple-system,sans-serif" font-size="13.5" font-weight="600" letter-spacing="0.2">
+    <!-- Clean Header (No redundant subtitle clutter) -->
+    <circle cx="24" cy="25" r="3.4" fill="{t['accent']}"/>
+    <text x="35" y="30" fill="{t['title']}" font-family="'Segoe UI',-apple-system,sans-serif" font-size="14.5" font-weight="700" letter-spacing="0.15">
       Last 7 Days
     </text>
-    <text x="{width - 20}" y="29" text-anchor="end" fill="{t['accent']}" font-family="'Segoe UI',-apple-system,sans-serif" font-size="15" font-weight="700">
+    <text x="{width - 20}" y="30" text-anchor="end" fill="{t['accent']}" font-family="'Segoe UI',-apple-system,sans-serif" font-size="16.5" font-weight="700">
       {format_tokens(total_7d)}
     </text>
-    <text x="20" y="44" fill="{t['subtle']}" font-family="'JetBrains Mono',ui-monospace,Consolas,monospace" font-size="8.5" letter-spacing="0.8">
-      DAILY TRAFFIC · 7D ROLLING WINDOW
-    </text>
 
-    <!-- Baseline & Average Guide -->
-    <line x1="{chart_x - 2}" y1="{chart_bottom + 0.5:.1f}" x2="{chart_x + chart_w + 2}" y2="{chart_bottom + 0.5:.1f}" stroke="{t['stat_border']}" stroke-width="1"/>
+    <!-- Baseline & Average Guide (Underneath Bars & Labels) -->
+    <line x1="{chart_x}" y1="{chart_bottom + 0.5:.1f}" x2="{chart_x + chart_w}" y2="{chart_bottom + 0.5:.1f}" stroke="{t['divider']}" stroke-width="1"/>
     {avg_line}
 
-    <!-- 7-Day Bars -->
+    <!-- 7-Day Bars & Halo-Protected Labels -->
     {''.join(bar_nodes)}
+    {''.join(label_nodes)}
   </g>
 
   <rect x="0.75" y="0.75" width="{width - 1.5}" height="{height - 1.5}" rx="12" fill="none" stroke="{t['border']}" stroke-opacity="{t['border_opacity']}" stroke-width="1.1"/>

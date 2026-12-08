@@ -25,12 +25,6 @@
 - **AI Visuals & Ops** — 热衷 AI 图像生成、AI 辅助设计与运营玩法研究，顺手搭些省事的 AI Agent 工作流
 - **Photography & Side Quests** — 工作之外拍拍照、泡在二次元与游戏里，偶尔把脑洞做成小硬件或创意网页，纯属自己开心
 
-<br />
-
----
-
-<br />
-
 ### ✦ Tech Stack & Playground
 
 <p>
