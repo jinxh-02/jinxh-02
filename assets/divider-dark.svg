@@ -1,19 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 18" width="880" height="18" role="presentation">
-  <defs>
-    <linearGradient id="dv-l-dark" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#283548" stop-opacity="0"/>
-      <stop offset="65%" stop-color="#2563EB" stop-opacity="0.72"/>
-      <stop offset="100%" stop-color="#7CE3EE" stop-opacity="0.92"/>
-    </linearGradient>
-    <linearGradient id="dv-r-dark" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#7CE3EE" stop-opacity="0.92"/>
-      <stop offset="35%" stop-color="#2563EB" stop-opacity="0.72"/>
-      <stop offset="100%" stop-color="#283548" stop-opacity="0"/>
-    </linearGradient>
-  </defs>
-  <line x1="16" y1="9" x2="424" y2="9" stroke="url(#dv-l-dark)" stroke-width="1.2"/>
-  <line x1="456" y1="9" x2="864" y2="9" stroke="url(#dv-r-dark)" stroke-width="1.2"/>
-  <circle cx="424" cy="9" r="2.3" fill="none" stroke="#7CE3EE" stroke-opacity="0.82" stroke-width="1.2"/>
-  <circle cx="456" cy="9" r="2.3" fill="none" stroke="#7CE3EE" stroke-opacity="0.82" stroke-width="1.2"/>
-  <polygon points="440,3.8 445.2,9 440,14.2 434.8,9" fill="#7CE3EE" fill-opacity="0.95"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 16" width="880" height="16" role="presentation">
+  <line x1="0" y1="8" x2="394" y2="8" stroke="#232D3D" stroke-width="1"/>
+  <line x1="486" y1="8" x2="880" y2="8" stroke="#232D3D" stroke-width="1"/>
+  <line x1="360" y1="8" x2="394" y2="8" stroke="#7CE3EE" stroke-opacity="0.72" stroke-width="1.2"/>
+  <line x1="486" y1="8" x2="520" y2="8" stroke="#7CE3EE" stroke-opacity="0.72" stroke-width="1.2"/>
+  <line x1="402.8" y1="8.0" x2="409.2" y2="8.0" stroke="#7CE3EE" stroke-opacity="0.9" stroke-width="1"/><line x1="406.0" y1="4.8" x2="406.0" y2="11.2" stroke="#7CE3EE" stroke-opacity="0.9" stroke-width="1"/>
+  <line x1="420.0" y1="11.5" x2="427.0" y2="4.5" stroke="#9CB0C6" stroke-opacity="0.65" stroke-width="1.2"/><line x1="425.5" y1="11.5" x2="432.5" y2="4.5" stroke="#9CB0C6" stroke-opacity="0.65" stroke-width="1.2"/><line x1="431.0" y1="11.5" x2="438.0" y2="4.5" stroke="#9CB0C6" stroke-opacity="0.65" stroke-width="1.2"/><line x1="436.5" y1="11.5" x2="443.5" y2="4.5" stroke="#9CB0C6" stroke-opacity="0.65" stroke-width="1.2"/><line x1="442.0" y1="11.5" x2="449.0" y2="4.5" stroke="#9CB0C6" stroke-opacity="0.65" stroke-width="1.2"/><line x1="447.5" y1="11.5" x2="454.5" y2="4.5" stroke="#9CB0C6" stroke-opacity="0.65" stroke-width="1.2"/><line x1="453.0" y1="11.5" x2="460.0" y2="4.5" stroke="#9CB0C6" stroke-opacity="0.65" stroke-width="1.2"/>
+  <line x1="470.8" y1="8.0" x2="477.2" y2="8.0" stroke="#7CE3EE" stroke-opacity="0.9" stroke-width="1"/><line x1="474.0" y1="4.8" x2="474.0" y2="11.2" stroke="#7CE3EE" stroke-opacity="0.9" stroke-width="1"/>
 </svg>

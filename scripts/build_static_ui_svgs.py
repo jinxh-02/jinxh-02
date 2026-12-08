@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate cohesive Midnight Precision Lab static SVGs for jinxh-02 GitHub Profile."""
+"""Generate cohesive Arknights Tactical Linework static SVGs (dark & light) for jinxh-02."""
 
 from __future__ import annotations
 
@@ -7,256 +7,179 @@ from pathlib import Path
 
 THEMES = {
     "dark": {
-        "bg_start": "#11151C",
-        "bg_mid": "#141922",
-        "bg_end": "#18202D",
-        "border": "#94A3B8",
-        "border_opacity": "0.28",
-        "divider": "#283548",
-        "title": "#F1F5F9",
-        "body": "#E2EAF3",
-        "subtle": "#9FB0C4",
+        "bg": "#0F131A",
+        "surface": "#131821",
+        "hi_bg": "#132331",
+        "border": "#334155",
+        "divider": "#232D3D",
+        "title": "#F4F8FC",
+        "body": "#DCE5F0",
+        "subtle": "#9CB0C6",
         "accent": "#7CE3EE",
-        "lapis": "#2563EB",
-        "lapis_deep": "#1E40AF",
-        "chip_bg": "#1A2230",
-        "chip_border": "#304056",
-        "chip_accent_bg": "#14293D",
-        "chip_accent_border": "#316A85",
-        "trace": "#7CE3EE",
-        "trace_opacity": "0.17",
+        "accent_inv": "#0C1219",
     },
     "light": {
-        "bg_start": "#F8FAFC",
-        "bg_mid": "#F3F7FB",
-        "bg_end": "#EAF1F8",
-        "border": "#94A3B8",
-        "border_opacity": "0.42",
-        "divider": "#D3DFEC",
+        "bg": "#F7F9FC",
+        "surface": "#FFFFFF",
+        "hi_bg": "#EBF4FF",
+        "border": "#CBD5E1",
+        "divider": "#DCE4EE",
         "title": "#0F172A",
         "body": "#1E293B",
         "subtle": "#475569",
         "accent": "#1E40AF",
-        "lapis": "#2563EB",
-        "lapis_deep": "#1E40AF",
-        "chip_bg": "#FFFFFF",
-        "chip_border": "#CBD8E6",
-        "chip_accent_bg": "#EBF4FF",
-        "chip_accent_border": "#7DB8FA",
-        "trace": "#1E40AF",
-        "trace_opacity": "0.13",
+        "accent_inv": "#F8FAFC",
     },
 }
 
 
-def build_profile_spec_svg(theme_name: str) -> str:
-    """Hardware Engineer Spec Plate replacing the default GitHub markdown code block."""
+def svg_chamfer(w: int, h: int, tr: int = 16, bl: int = 12) -> str:
+    return f"0.5,0.5 {w - tr},0.5 {w - 0.5},{tr} {w - 0.5},{h - 0.5} {bl},{h - 0.5} 0.5,{h - bl}"
+
+
+def slashes(x: float, y: float, count: int = 6, step: float = 6.0, h: float = 8.0, color: str = "#7CE3EE", opacity: str = "0.6") -> str:
+    return "".join(
+        f'<line x1="{x + i * step:.1f}" y1="{y + h:.1f}" x2="{x + i * step + h:.1f}" y2="{y:.1f}" '
+        f'stroke="{color}" stroke-opacity="{opacity}" stroke-width="1.2"/>'
+        for i in range(count)
+    )
+
+
+def crosshair(cx: float, cy: float, r: float = 4.0, color: str = "#7CE3EE", opacity: str = "0.9") -> str:
+    return (
+        f'<line x1="{cx - r:.1f}" y1="{cy:.1f}" x2="{cx + r:.1f}" y2="{cy:.1f}" stroke="{color}" stroke-opacity="{opacity}" stroke-width="1"/>'
+        f'<line x1="{cx:.1f}" y1="{cy - r:.1f}" x2="{cx:.1f}" y2="{cy + r:.1f}" stroke="{color}" stroke-opacity="{opacity}" stroke-width="1"/>'
+    )
+
+
+def build_profile_dossier_svg(theme_name: str) -> str:
+    """Arknights PRTS-style Operator Profile Dossier Card (880x142, zero rounded corners)."""
     t = THEMES[theme_name]
-    w, h = 880, 128
+    w, h = 880, 142
     split_x = 468
 
-    rows = [
-        (24, 19, "ROLE", "Hardware Engineer · 医疗电子 &amp; 消费电子", True),
-        (split_x + 22, 19, "OFFLINE", "Photography · Gaming · ACG", False),
-        (24, 73, "HARDWARE &amp; EDA", "STM32 · ESP32 · Cadence · PADS · KiCad · JLCEDA", False),
-        (split_x + 22, 73, "SOFTWARE &amp; AI", "C · Python · MATLAB · Data Analysis · AI &amp; 3D Print", False),
-    ]
-
-    cells = []
-    for x, y, lbl, val, is_accent in rows:
-        lbl_fill = t["accent"] if is_accent else t["subtle"]
-        cells.append(
-            f'<g transform="translate({x}, {y})">'
-            f'<text x="0" y="12" fill="{lbl_fill}" font-family="\'JetBrains Mono\',ui-monospace,Consolas,monospace" '
-            f'font-size="10.5" font-weight="700" letter-spacing="0.8">{lbl}</text>'
-            f'<text x="0" y="34" fill="{t["title"]}" font-family="\'Segoe UI\',\'Microsoft YaHei\',-apple-system,sans-serif" '
-            f'font-size="14" font-weight="600">{val}</text>'
-            f'</g>'
-        )
-
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="jinxh-02 Hardware Engineer Specification">
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="jinxh-02 Profile Dossier">
   <defs>
-    <linearGradient id="sp-bg-{theme_name}" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="{t['bg_start']}"/>
-      <stop offset="55%" stop-color="{t['bg_mid']}"/>
-      <stop offset="100%" stop-color="{t['bg_end']}"/>
-    </linearGradient>
-    <linearGradient id="sp-top-{theme_name}" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="{t['accent']}"/>
-      <stop offset="48%" stop-color="{t['lapis_deep']}"/>
-      <stop offset="100%" stop-color="{t['lapis_deep']}" stop-opacity="0"/>
-    </linearGradient>
-    <clipPath id="sp-clip-{theme_name}">
-      <rect x="1" y="1" width="{w - 2}" height="{h - 2}" rx="12"/>
-    </clipPath>
     <style>
-      .pulse-dot {{ animation: spPulse 3.6s ease-in-out infinite; }}
-      @keyframes spPulse {{
+      .sq-pulse {{ animation: sqBlink 3.2s ease-in-out infinite; }}
+      @keyframes sqBlink {{
         0%, 100% {{ opacity: 1; }}
-        50% {{ opacity: 0.36; }}
+        50% {{ opacity: 0.32; }}
       }}
       @media (prefers-reduced-motion: reduce) {{
-        .pulse-dot {{ animation: none; }}
+        .sq-pulse {{ animation: none; }}
       }}
     </style>
   </defs>
 
-  <g clip-path="url(#sp-clip-{theme_name})">
-    <rect width="{w}" height="{h}" fill="url(#sp-bg-{theme_name})"/>
-    <rect x="0" y="0" width="{w}" height="2.2" fill="url(#sp-top-{theme_name})" opacity="0.9"/>
+  <polygon points="{svg_chamfer(w, h, tr=16, bl=12)}" fill="{t['bg']}" stroke="{t['border']}" stroke-width="1.1"/>
+  <rect x="0.5" y="0.5" width="96" height="2.2" fill="{t['accent']}"/>
 
-    <!-- Subtle PCB 45-degree trace & via motif -->
-    <g fill="none" stroke="{t['trace']}" stroke-opacity="{t['trace_opacity']}" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M 762 0 L 762 18 L 780 36 L 832 36"/>
-      <path d="M 786 0 L 786 12 L 798 24 L 848 24"/>
-      <circle cx="836" cy="36" r="3.2"/>
-      <circle cx="852" cy="24" r="2.6"/>
-      <path d="M 880 96 L 846 96 L 830 112 L 830 128"/>
-      <circle cx="846" cy="96" r="2.8"/>
-    </g>
+  <!-- Header Dossier Strip -->
+  <rect x="18" y="12" width="24" height="16" fill="{t['accent']}"/>
+  <text x="30" y="23.5" text-anchor="middle" fill="{t['accent_inv']}" font-family="'JetBrains Mono',ui-monospace,Consolas,monospace" font-size="10" font-weight="700">01</text>
+  <text x="50" y="23.5" fill="{t['title']}" font-family="'JetBrains Mono',ui-monospace,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1.2">PROFILE_DOSSIER // JINXH-02</text>
+  {slashes(764, 15, count=6, step=6, h=8, color=t['accent'], opacity="0.6")}
+  <text x="848" y="23.5" text-anchor="end" fill="{t['subtle']}" font-family="'JetBrains Mono',ui-monospace,Consolas,monospace" font-size="10" font-weight="600">ACTIVE</text>
+  <rect class="sq-pulse" x="854" y="16.5" width="6" height="6" fill="{t['accent']}"/>
+  <line x1="18" y1="36" x2="{w - 18}" y2="36" stroke="{t['divider']}" stroke-width="1"/>
 
-    <!-- Subtle live pulse dot top-right -->
-    <circle class="pulse-dot" cx="856" cy="18" r="3" fill="{t['accent']}"/>
+  <!-- 2x2 Editorial Grid with Center Crosshair -->
+  <line x1="18" y1="88" x2="{w - 18}" y2="88" stroke="{t['divider']}" stroke-width="1"/>
+  <line x1="{split_x}" y1="44" x2="{split_x}" y2="{h - 12}" stroke="{t['divider']}" stroke-width="1"/>
+  {crosshair(split_x, 88, r=4, color=t['accent'], opacity="0.9")}
 
-    <!-- Clean Hairline 2x2 Matrix Dividers -->
-    <line x1="24" y1="64" x2="{w - 24}" y2="64" stroke="{t['divider']}" stroke-width="1"/>
-    <line x1="{split_x}" y1="18" x2="{split_x}" y2="{h - 18}" stroke="{t['divider']}" stroke-width="1"/>
-
-    <!-- 2x2 Spec Content (instant full contrast, no opacity fade delay) -->
-    {''.join(cells)}
+  <g transform="translate(22, 47)">
+    <text x="0" y="10" fill="{t['accent']}" font-family="'JetBrains Mono',ui-monospace,Consolas,monospace" font-size="10" font-weight="700" letter-spacing="0.9">ROLE</text>
+    <text x="0" y="30" fill="{t['title']}" font-family="'Segoe UI','Microsoft YaHei',-apple-system,sans-serif" font-size="13.5" font-weight="600">Hardware Engineer · 医疗电子 &amp; 消费电子</text>
   </g>
-
-  <rect x="0.75" y="0.75" width="{w - 1.5}" height="{h - 1.5}" rx="12" fill="none" stroke="{t['border']}" stroke-opacity="{t['border_opacity']}" stroke-width="1.1"/>
+  <g transform="translate({split_x + 22}, 47)">
+    <text x="0" y="10" fill="{t['subtle']}" font-family="'JetBrains Mono',ui-monospace,Consolas,monospace" font-size="10" font-weight="700" letter-spacing="0.9">OFFLINE</text>
+    <text x="0" y="30" fill="{t['title']}" font-family="'Segoe UI','Microsoft YaHei',-apple-system,sans-serif" font-size="13.5" font-weight="600">Photography · Gaming · ACG</text>
+  </g>
+  <g transform="translate(22, 98)">
+    <text x="0" y="10" fill="{t['subtle']}" font-family="'JetBrains Mono',ui-monospace,Consolas,monospace" font-size="10" font-weight="700" letter-spacing="0.9">HARDWARE &amp; EDA</text>
+    <text x="0" y="30" fill="{t['title']}" font-family="'Segoe UI','Microsoft YaHei',-apple-system,sans-serif" font-size="13.5" font-weight="600">STM32 · ESP32 · Cadence · PADS · KiCad · JLCEDA</text>
+  </g>
+  <g transform="translate({split_x + 22}, 98)">
+    <text x="0" y="10" fill="{t['subtle']}" font-family="'JetBrains Mono',ui-monospace,Consolas,monospace" font-size="10" font-weight="700" letter-spacing="0.9">SOFTWARE &amp; AI</text>
+    <text x="0" y="30" fill="{t['title']}" font-family="'Segoe UI','Microsoft YaHei',-apple-system,sans-serif" font-size="13.5" font-weight="600">C · Python · MATLAB · Data Analysis · AI &amp; 3D Print</text>
+  </g>
 </svg>
 '''
 
 
 def build_tech_stack_svg(theme_name: str) -> str:
-    """Compact 3-group Equipment & Stack matrix sized (540x164) to align cleanly beside the OC portrait."""
+    """Arknights Tactical Equip Index Matrix (540x178, zero rounded corners)."""
     t = THEMES[theme_name]
-    w, h = 540, 164
-
-    icon_chip = (
-        f'<g transform="translate(0, -1)" fill="none" stroke="{t["accent"]}" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">'
-        f'<rect x="3.5" y="3.5" width="7" height="7" rx="1.4"/>'
-        f'<path d="M5.5 1.2v2.3M8.5 1.2v2.3M5.5 10.5v2.3M8.5 10.5v2.3M1.2 5.5h2.3M1.2 8.5h2.3M10.5 5.5h2.3M10.5 8.5h2.3"/>'
-        f'</g>'
-    )
-    icon_wave = (
-        f'<g transform="translate(0, -1)" fill="none" stroke="{t["accent"]}" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">'
-        f'<path d="M1.2 7.5h2.4l1.6-4.2 2.4 7.6 1.8-4.8 1.2 1.4h2.2"/>'
-        f'</g>'
-    )
-    icon_spark = (
-        f'<g transform="translate(0, -1)" fill="none" stroke="{t["accent"]}" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">'
-        f'<path d="M7 1.3L8.5 5.5L12.7 7L8.5 8.5L7 12.7L5.5 8.5L1.3 7L5.5 5.5Z"/>'
-        f'</g>'
-    )
+    w, h = 540, 178
 
     groups = [
-        ("HARDWARE &amp; EDA", icon_chip, [
-            ("STM32", True, 56), ("ESP32", True, 56), ("Cadence", False, 70),
+        ("01", "HARDWARE &amp; EDA", [
+            ("STM32", True, 58), ("ESP32", True, 58), ("Cadence", False, 70),
             ("PADS", False, 50), ("KiCad", False, 56), ("JLCEDA", False, 64),
         ]),
-        ("CODE &amp; DATA", icon_wave, [
+        ("02", "CODE &amp; DATA", [
             ("C", False, 38), ("Python", True, 64), ("MATLAB", False, 68),
             ("Data Analysis", True, 108), ("3D Printing", False, 94),
         ]),
-        ("AI &amp; CRAFT", icon_spark, [
+        ("03", "AI &amp; CRAFT", [
             ("AI Agents &amp; MCP", True, 124), ("AI Image Gen", True, 102),
             ("AI Design &amp; Ops", False, 118), ("Photography", False, 98),
         ]),
     ]
 
-    group_tops = [12, 63, 114]
-    nodes = []
-
-    for idx, ((title, icon, items), y) in enumerate(zip(groups, group_tops)):
+    g_tops = [28, 79, 130]
+    g_nodes: list[str] = []
+    for idx, ((num, title, items), gy) in enumerate(zip(groups, g_tops)):
         if idx > 0:
-            nodes.append(
-                f'<line x1="16" y1="{y - 6}" x2="{w - 16}" y2="{y - 6}" stroke="{t["divider"]}" stroke-width="1"/>'
-            )
-        nodes.append(
-            f'<g transform="translate(16, {y})">'
-            f'{icon}'
-            f'<text x="19" y="9.8" fill="{t["subtle"]}" font-family="\'JetBrains Mono\',ui-monospace,Consolas,monospace" '
-            f'font-size="9.8" font-weight="700" letter-spacing="0.75">{title}</text>'
-            f'</g>'
+            g_nodes.append(f'<line x1="16" y1="{gy - 7}" x2="{w - 16}" y2="{gy - 7}" stroke="{t["divider"]}" stroke-width="1"/>')
+        g_nodes.append(
+            f'<rect x="16" y="{gy}" width="18" height="13" fill="{t["divider"]}"/>'
+            f'<text x="25" y="{gy + 9.8}" text-anchor="middle" fill="{t["accent"]}" font-family="\'JetBrains Mono\',ui-monospace,Consolas,monospace" font-size="9" font-weight="700">{num}</text>'
+            f'<text x="41" y="{gy + 10}" fill="{t["subtle"]}" font-family="\'JetBrains Mono\',ui-monospace,Consolas,monospace" font-size="9.8" font-weight="700" letter-spacing="0.9">{title}</text>'
         )
-
         cx = 16
-        cy = y + 15
-        for label, highlighted, chip_w in items:
-            bg = t["chip_accent_bg"] if highlighted else t["chip_bg"]
-            bd = t["chip_accent_border"] if highlighted else t["chip_border"]
-            fg = t["accent"] if highlighted else t["body"]
-            nodes.append(
-                f'<g transform="translate({cx}, {cy})">'
-                f'<rect width="{chip_w}" height="24" rx="6" fill="{bg}" stroke="{bd}" stroke-width="1"/>'
-                f'<text x="{chip_w / 2:.1f}" y="15.8" text-anchor="middle" fill="{fg}" '
-                f'font-family="\'Segoe UI\',-apple-system,sans-serif" font-size="11.5" font-weight="600">{label}</text>'
-                f'</g>'
-            )
-            cx += chip_w + 7
+        cy = gy + 18
+        for lbl, hi, cw in items:
+            if hi:
+                g_nodes.append(
+                    f'<g transform="translate({cx}, {cy})">'
+                    f'<polygon points="0,0 {cw - 5},0 {cw},5 {cw},23 0,23" fill="{t["hi_bg"]}" stroke="{t["accent"]}" stroke-opacity="0.72" stroke-width="1"/>'
+                    f'<rect x="0" y="0" width="3" height="23" fill="{t["accent"]}"/>'
+                    f'<text x="{(cw + 2) / 2:.1f}" y="15.2" text-anchor="middle" fill="{t["title"]}" font-family="\'Segoe UI\',-apple-system,sans-serif" font-size="11.5" font-weight="600">{lbl}</text>'
+                    f'</g>'
+                )
+            else:
+                g_nodes.append(
+                    f'<g transform="translate({cx}, {cy})">'
+                    f'<rect width="{cw}" height="23" fill="{t["surface"]}" stroke="{t["border"]}" stroke-width="1"/>'
+                    f'<text x="{cw / 2:.1f}" y="15.2" text-anchor="middle" fill="{t["body"]}" font-family="\'Segoe UI\',-apple-system,sans-serif" font-size="11.5" font-weight="500">{lbl}</text>'
+                    f'</g>'
+                )
+            cx += cw + 7
 
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="Tech Stack and Playground">
-  <defs>
-    <linearGradient id="ts-bg-{theme_name}" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="{t['bg_start']}"/>
-      <stop offset="55%" stop-color="{t['bg_mid']}"/>
-      <stop offset="100%" stop-color="{t['bg_end']}"/>
-    </linearGradient>
-    <linearGradient id="ts-top-{theme_name}" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="{t['accent']}"/>
-      <stop offset="55%" stop-color="{t['lapis_deep']}"/>
-      <stop offset="100%" stop-color="{t['lapis_deep']}" stop-opacity="0"/>
-    </linearGradient>
-    <clipPath id="ts-clip-{theme_name}">
-      <rect x="1" y="1" width="{w - 2}" height="{h - 2}" rx="12"/>
-    </clipPath>
-  </defs>
-
-  <g clip-path="url(#ts-clip-{theme_name})">
-    <rect width="{w}" height="{h}" fill="url(#ts-bg-{theme_name})"/>
-    <rect x="0" y="0" width="{w}" height="2.2" fill="url(#ts-top-{theme_name})" opacity="0.88"/>
-
-    <!-- Subtle PCB trace accent top-right -->
-    <g fill="none" stroke="{t['trace']}" stroke-opacity="{t['trace_opacity']}" stroke-width="1.2" stroke-linecap="round">
-      <path d="M 540 34 L 502 34 L 486 18 L 486 0"/>
-      <circle cx="502" cy="34" r="2.6"/>
-    </g>
-
-    {''.join(nodes)}
-  </g>
-
-  <rect x="0.75" y="0.75" width="{w - 1.5}" height="{h - 1.5}" rx="12" fill="none" stroke="{t['border']}" stroke-opacity="{t['border_opacity']}" stroke-width="1.1"/>
+  <polygon points="{svg_chamfer(w, h, tr=16, bl=12)}" fill="{t['bg']}" stroke="{t['border']}" stroke-width="1.1"/>
+  <rect x="0.5" y="0.5" width="76" height="2.2" fill="{t['accent']}"/>
+  <text x="16" y="17" fill="{t['subtle']}" font-family="'JetBrains Mono',ui-monospace,Consolas,monospace" font-size="9.5" font-weight="700" letter-spacing="1.0">EQUIP_INDEX // 15 ITEMS</text>
+  {slashes(474, 9, count=6, step=6, h=7, color=t['accent'], opacity="0.55")}
+  {''.join(g_nodes)}
 </svg>
 '''
 
 
 def build_divider_svg(theme_name: str) -> str:
-    """Minimal PCB trace + central cyan diamond node section divider."""
+    """Minimal Arknights linework divider with crosshairs and diagonal slashes."""
     t = THEMES[theme_name]
-    w, h = 880, 18
-    cy = 9
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="presentation">
-  <defs>
-    <linearGradient id="dv-l-{theme_name}" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="{t['divider']}" stop-opacity="0"/>
-      <stop offset="65%" stop-color="{t['lapis']}" stop-opacity="0.72"/>
-      <stop offset="100%" stop-color="{t['accent']}" stop-opacity="0.92"/>
-    </linearGradient>
-    <linearGradient id="dv-r-{theme_name}" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="{t['accent']}" stop-opacity="0.92"/>
-      <stop offset="35%" stop-color="{t['lapis']}" stop-opacity="0.72"/>
-      <stop offset="100%" stop-color="{t['divider']}" stop-opacity="0"/>
-    </linearGradient>
-  </defs>
-  <line x1="16" y1="{cy}" x2="424" y2="{cy}" stroke="url(#dv-l-{theme_name})" stroke-width="1.2"/>
-  <line x1="456" y1="{cy}" x2="864" y2="{cy}" stroke="url(#dv-r-{theme_name})" stroke-width="1.2"/>
-  <circle cx="424" cy="{cy}" r="2.3" fill="none" stroke="{t['accent']}" stroke-opacity="0.82" stroke-width="1.2"/>
-  <circle cx="456" cy="{cy}" r="2.3" fill="none" stroke="{t['accent']}" stroke-opacity="0.82" stroke-width="1.2"/>
-  <polygon points="440,3.8 445.2,9 440,14.2 434.8,9" fill="{t['accent']}" fill-opacity="0.95"/>
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 16" width="880" height="16" role="presentation">
+  <line x1="0" y1="8" x2="394" y2="8" stroke="{t['divider']}" stroke-width="1"/>
+  <line x1="486" y1="8" x2="880" y2="8" stroke="{t['divider']}" stroke-width="1"/>
+  <line x1="360" y1="8" x2="394" y2="8" stroke="{t['accent']}" stroke-opacity="0.72" stroke-width="1.2"/>
+  <line x1="486" y1="8" x2="520" y2="8" stroke="{t['accent']}" stroke-opacity="0.72" stroke-width="1.2"/>
+  {crosshair(406, 8, r=3.2, color=t['accent'], opacity="0.9")}
+  {slashes(420, 4.5, count=7, step=5.5, h=7, color=t['subtle'], opacity="0.65")}
+  {crosshair(474, 8, r=3.2, color=t['accent'], opacity="0.9")}
 </svg>
 '''
 
@@ -265,10 +188,10 @@ def main() -> int:
     out_dir = Path(r"g:\11_github-personal-page\jinxh-02\assets")
     out_dir.mkdir(parents=True, exist_ok=True)
     for theme in ("dark", "light"):
-        (out_dir / f"profile-card-{theme}.svg").write_text(build_profile_spec_svg(theme), encoding="utf-8")
+        (out_dir / f"profile-card-{theme}.svg").write_text(build_profile_dossier_svg(theme), encoding="utf-8")
         (out_dir / f"tech-stack-{theme}.svg").write_text(build_tech_stack_svg(theme), encoding="utf-8")
         (out_dir / f"divider-{theme}.svg").write_text(build_divider_svg(theme), encoding="utf-8")
-    print(f"Generated 6 polished v2 static UI SVGs in {out_dir}")
+    print(f"Generated 6 Arknights v3 static UI SVGs in {out_dir}")
     return 0
 
 
