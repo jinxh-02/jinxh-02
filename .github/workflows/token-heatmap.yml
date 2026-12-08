@@ -2,8 +2,8 @@ name: Update AI Token heatmap
 
 on:
   schedule:
-    # UTC 00:00-16:00 hourly = CST (UTC+8) 08:00-24:00 (17 runs/day, skips 01:00-07:00)
-    - cron: "0 0-16 * * *"
+    # UTC 00:23-16:23 hourly = CST (UTC+8) 08:23-00:23 (17 runs/day, off-peak minute to avoid top-of-hour drops)
+    - cron: "23 0-16 * * *"
   workflow_dispatch:
 
 permissions:
