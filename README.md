@@ -37,7 +37,7 @@
   </picture>
 </p>
 
-<img src="./assets/oc-portrait.webp" align="right" width="316" alt="jinxh-02" />
+<img src="./assets/oc-portrait.webp" align="right" width="300" alt="jinxh-02" />
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./assets/section-tinkering-dark.svg" />
