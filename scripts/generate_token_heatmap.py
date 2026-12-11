@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
-"""Generate dark & light Arknights Tactical Linework AI Token Activity SVGs from Token Monitor Hub."""
+"""Generate dark & light Arknights PRTS v4 AI Token Activity & Arsenal SVGs from Token Monitor Hub."""
 
 from __future__ import annotations
 
 import argparse
+from collections import Counter
 import datetime as dt
+import html
 import json
 import os
+import re
 import sys
 import urllib.request
 from pathlib import Path
@@ -17,6 +20,7 @@ TZ_CN = dt.timezone(dt.timedelta(hours=8))
 THEMES = {
     "dark": {
         "bg": "#0F131A",
+        "surface": "#131821",
         "border": "#334155",
         "divider": "#232D3D",
         "title": "#F4F8FC",
@@ -25,9 +29,12 @@ THEMES = {
         "accent": "#7CE3EE",
         "accent_inv": "#0C1219",
         "levels": ["#1B222E", "#1A326B", "#1E40AF", "#3B82F6", "#7CE3EE"],
+        "segments": ["#7CE3EE", "#38BDF8", "#3B82F6", "#6366F1", "#475569"],
+        "sheen": "#FFFFFF",
     },
     "light": {
         "bg": "#F7F9FC",
+        "surface": "#FFFFFF",
         "border": "#CBD5E1",
         "divider": "#DCE4EE",
         "title": "#0F172A",
@@ -36,6 +43,8 @@ THEMES = {
         "accent": "#1E40AF",
         "accent_inv": "#F8FAFC",
         "levels": ["#E2E8F0", "#BAE6FD", "#7CE3EE", "#2563EB", "#1E40AF"],
+        "segments": ["#1E40AF", "#2563EB", "#0284C7", "#6366F1", "#94A3B8"],
+        "sheen": "#FFFFFF",
     },
 }
 
@@ -43,6 +52,22 @@ MONTH_NAMES = [
     "Jan", "Feb", "Mar", "Apr", "May", "Jun",
     "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
 ]
+
+CLIENT_DISPLAY = {
+    "antigravity": "Antigravity",
+    "codex": "Codex",
+    "hermes": "Hermes",
+    "zcode": "ZCode",
+    "dsh": "DSH",
+    "workbuddy": "WorkBuddy",
+    "claude": "Claude Code",
+    "claude-code": "Claude Code",
+    "opencode": "OpenCode",
+    "cursor": "Cursor",
+    "gemini": "Gemini CLI",
+}
+
+EFFORT_SUFFIX_RE = re.compile(r"-(low|medium|high|xhigh|max|minimal)$", re.IGNORECASE)
 
 
 def svg_chamfer(w: int, h: int, tr: int = 16, bl: int = 12) -> str:
@@ -82,6 +107,45 @@ def format_tokens_compact(n: int) -> str:
     return str(n)
 
 
+def format_count(n: int) -> str:
+    if n >= 1_000_000:
+        return f"{n / 1_000_000:.2f}M"
+    if n >= 1_000:
+        return f"{n / 1_000:.1f}K"
+    return str(n)
+
+
+def format_hours(ms: int) -> str:
+    if ms <= 0:
+        return "0h"
+    hrs = ms / 3_600_000.0
+    if hrs >= 100:
+        return f"{hrs:.1f}h"
+    if hrs >= 10:
+        return f"{hrs:.1f}h"
+    return f"{hrs:.2f}h"
+
+
+def normalize_model_name(raw: str) -> str:
+    """Strip any private gateway/router prefixes and merge effort tier suffixes."""
+    name = raw.strip().split("/")[-1].strip()
+    if not name or name.lower() == "unknown":
+        return ""
+    name = EFFORT_SUFFIX_RE.sub("", name)
+    if len(name) > 24:
+        name = name[:23] + "…"
+    return name
+
+
+def normalize_client_name(raw: str) -> str:
+    key = raw.strip().lower()
+    if not key or key == "unknown":
+        return ""
+    if key in CLIENT_DISPLAY:
+        return CLIENT_DISPLAY[key]
+    return raw.strip().replace("-", " ").title()
+
+
 def fetch_history(hub_url: str, secret: str) -> dict[str, Any]:
     url = hub_url.rstrip("/") + "/api/history"
     req = urllib.request.Request(
@@ -89,7 +153,7 @@ def fetch_history(hub_url: str, secret: str) -> dict[str, Any]:
         headers={
             "Authorization": f"Bearer {secret}",
             "Accept": "application/json",
-            "User-Agent": "jinxh-02-token-heatmap/3.0",
+            "User-Agent": "jinxh-02-token-heatmap/4.0",
         },
     )
     proxy = os.environ.get("HTTPS_PROXY") or os.environ.get("https_proxy")
@@ -119,6 +183,68 @@ def parse_daily_map(data: dict[str, Any]) -> dict[dt.date, int]:
         if tokens > 0:
             daily[day] = daily.get(day, 0) + tokens
     return daily
+
+
+def parse_arsenal_data(data: dict[str, Any]) -> dict[str, Any]:
+    """Aggregate privacy-safe model & client token breakdown and telemetry stats (zero cost data)."""
+    models: Counter[str] = Counter()
+    clients: Counter[str] = Counter()
+    total_active_ms = 0
+    total_messages = 0
+
+    for row in data.get("daily") or []:
+        if not isinstance(row, dict):
+            continue
+        total_active_ms += max(0, int(round(float(row.get("activeTimeMs") or 0))))
+        total_messages += max(0, int(round(float(row.get("messages") or 0))))
+
+        pm = row.get("perModel") or {}
+        if isinstance(pm, dict):
+            for raw_k, val in pm.items():
+                tok = val.get("tokens", 0) if isinstance(val, dict) else (val if isinstance(val, (int, float)) else 0)
+                tok_i = max(0, int(round(float(tok or 0))))
+                if tok_i <= 0:
+                    continue
+                norm = normalize_model_name(str(raw_k))
+                if norm:
+                    models[norm] += tok_i
+
+        pc = row.get("perClient") or {}
+        if isinstance(pc, dict):
+            for raw_k, val in pc.items():
+                tok = val.get("tokens", 0) if isinstance(val, dict) else (val if isinstance(val, (int, float)) else 0)
+                tok_i = max(0, int(round(float(tok or 0))))
+                if tok_i <= 0:
+                    continue
+                norm = normalize_client_name(str(raw_k))
+                if norm:
+                    clients[norm] += tok_i
+
+    summary = data.get("summary") if isinstance(data.get("summary"), dict) else {}
+    active_ms = int(round(float(summary.get("activeTimeMs") or total_active_ms)))
+    messages = int(round(float(summary.get("messages") or total_messages)))
+    longest_streak = int(summary.get("longestStreak") or 0)
+
+    return {
+        "models": models,
+        "clients": clients,
+        "active_ms": active_ms,
+        "messages": messages,
+        "longest_streak": longest_streak,
+    }
+
+
+def top_with_others(counter: Counter[str], top_n: int = 4) -> list[tuple[str, int, float]]:
+    total = sum(counter.values())
+    if total <= 0:
+        return []
+    ranked = counter.most_common()
+    top = ranked[:top_n]
+    rest = sum(v for _, v in ranked[top_n:])
+    items: list[tuple[str, int, float]] = [(k, v, v * 100.0 / total) for k, v in top]
+    if rest > 0 and (rest * 100.0 / total) >= 0.2:
+        items.append(("Others", rest, rest * 100.0 / total))
+    return items
 
 
 def compute_thresholds(values: list[int]) -> tuple[int, int, int]:
@@ -162,7 +288,7 @@ def build_svg(
     theme_name: str,
     summary_hint: dict[str, Any] | None = None,
 ) -> str:
-    """52-week sharp square heatmap in Arknights PRTS dossier style (880x228)."""
+    """52-week sharp square heatmap in Arknights PRTS v4 dossier style (880x228) with wave reveal & stroke draw."""
     t = THEMES[theme_name]
     weeks = 53
 
@@ -221,9 +347,10 @@ def build_svg(
             f'font-family="\'Segoe UI\',-apple-system,sans-serif" font-size="11" font-weight="600">{label}</text>'
         )
 
-    # Sharp 90-degree square cells (rx="0")
-    rects: list[str] = []
+    # Group columns into 11 waves (5 cols each) for smooth left-to-right staggered illumination
+    wave_groups: dict[int, list[str]] = {}
     for col in range(weeks):
+        wg = col // 5
         for row in range(7):
             day = start_sunday + dt.timedelta(days=col * 7 + row)
             if day > today:
@@ -234,10 +361,15 @@ def build_svg(
             x = grid_x + col * pitch
             y = grid_y + row * pitch
             tip = f"{day.isoformat()}: {format_tokens(tokens)} tokens" if tokens > 0 else f"{day.isoformat()}: 0 tokens"
-            rects.append(
+            wave_groups.setdefault(wg, []).append(
                 f'<rect x="{x:.1f}" y="{y:.1f}" width="{cell:.1f}" height="{cell:.1f}" '
                 f'fill="{fill}"><title>{tip}</title></rect>'
             )
+
+    wave_nodes = "".join(
+        f'<g class="hm-wave" style="animation-delay:{40 + wg * 28}ms">{"".join(rects)}</g>'
+        for wg, rects in sorted(wave_groups.items())
+    )
 
     legend_x = 724.0
     legend_y = 203.0
@@ -286,28 +418,31 @@ def build_svg(
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" height="{height}" role="img" aria-label="AI Token Activity Heatmap">
   <defs>
     <style>
-      .grid-fade {{ animation: hmFade 460ms cubic-bezier(0.16, 1, 0.3, 1) both; }}
-      @keyframes hmFade {{
-        from {{ opacity: 0; }}
-        to {{ opacity: 1; }}
-      }}
+      .hm-frame {{ stroke-dasharray: 100; stroke-dashoffset: 100; animation: hmStroke 780ms cubic-bezier(0.16, 1, 0.3, 1) forwards; }}
+      .hm-bar {{ transform-box: fill-box; transform-origin: left center; animation: hmScaleX 500ms cubic-bezier(0.16, 1, 0.3, 1) 100ms both; }}
+      .hm-wave {{ animation: hmWaveIn 360ms cubic-bezier(0.16, 1, 0.3, 1) both; }}
+      @keyframes hmStroke {{ to {{ stroke-dashoffset: 0; }} }}
+      @keyframes hmScaleX {{ from {{ transform: scaleX(0); }} to {{ transform: scaleX(1); }} }}
+      @keyframes hmWaveIn {{ from {{ opacity: 0.28; }} to {{ opacity: 1; }} }}
       @media (prefers-reduced-motion: reduce) {{
-        .grid-fade {{ animation: hmFade 160ms ease-out both; }}
+        .hm-frame {{ animation: none; stroke-dashoffset: 0; }}
+        .hm-bar, .hm-wave {{ animation: none; opacity: 1; transform: none; }}
       }}
     </style>
   </defs>
 
-  <polygon points="{svg_chamfer(width, height, tr=16, bl=12)}" fill="{t['bg']}" stroke="{t['border']}" stroke-width="1.1"/>
-  <rect x="0.5" y="0.5" width="110" height="2.2" fill="{t['accent']}"/>
+  <polygon points="{svg_chamfer(width, height, tr=16, bl=12)}" fill="{t['bg']}" stroke="none"/>
+  <polygon class="hm-frame" pathLength="100" points="{svg_chamfer(width, height, tr=16, bl=12)}" fill="none" stroke="{t['border']}" stroke-width="1.1"/>
+  <rect class="hm-bar" x="0.5" y="0.5" width="110" height="2.2" fill="{t['accent']}"/>
 
   <!-- Header Dossier Index -->
-  <rect x="20" y="20" width="24" height="16" fill="{t['accent']}"/>
-  <text x="32" y="31.5" text-anchor="middle" fill="{t['accent_inv']}" font-family="'JetBrains Mono',ui-monospace,Consolas,monospace" font-size="10" font-weight="700">03</text>
-  <text x="52" y="33" fill="{t['title']}" font-family="'Segoe UI',-apple-system,BlinkMacSystemFont,sans-serif" font-size="15.5" font-weight="700" letter-spacing="0.2">
-    AI Token Activity
+  <rect x="20" y="20" width="38" height="16" fill="{t['accent']}"/>
+  <text x="39" y="31.5" text-anchor="middle" fill="{t['accent_inv']}" font-family="'JetBrains Mono',ui-monospace,Consolas,monospace" font-size="9.5" font-weight="700">04-A</text>
+  <text x="66" y="33" fill="{t['title']}" font-family="'Segoe UI',-apple-system,BlinkMacSystemFont,sans-serif" font-size="15.5" font-weight="700" letter-spacing="0.2">
+    52-Week Activity Matrix
   </text>
   <text x="20" y="52" fill="{t['subtle']}" font-family="'JetBrains Mono',ui-monospace,Consolas,monospace" font-size="10" font-weight="700" letter-spacing="0.9">
-    ACTIVITY_LOG // 52-WEEK MATRIX
+    ACTIVITY_LOG // DAILY TOKEN DENSITY
   </text>
 
   <!-- Open Vertical-Divider Summary Strip -->
@@ -318,10 +453,8 @@ def build_svg(
   {''.join(month_labels)}
   {''.join(dow_labels)}
 
-  <!-- Sharp Square Heatmap Cells -->
-  <g class="grid-fade">
-    {''.join(rects)}
-  </g>
+  <!-- Sharp Square Heatmap Cells (Left-to-Right Wave Reveal) -->
+  {wave_nodes}
 
   <!-- Footer Metadata & Sharp Legend -->
   <text x="24" y="213" fill="{t['subtle']}" font-family="'JetBrains Mono',ui-monospace,Consolas,monospace" font-size="10" font-weight="600">
@@ -332,12 +465,164 @@ def build_svg(
 '''
 
 
+def build_arsenal_svg(
+    arsenal: dict[str, Any],
+    theme_name: str,
+) -> str:
+    """PRTS v4 AI Arsenal Panel (880x202): Model & Client Segmented Distribution + Telemetry Metrics (zero cost data)."""
+    t = THEMES[theme_name]
+    width = 880
+    height = 202
+    mid_x = 440
+
+    top_models = top_with_others(arsenal["models"], top_n=4)
+    top_clients = top_with_others(arsenal["clients"], top_n=4)
+    total_model_cnt = len(arsenal["models"])
+    total_client_cnt = len(arsenal["clients"])
+
+    stats = [
+        ("ACTIVE TIME", format_hours(arsenal["active_ms"]), t["accent"]),
+        ("MESSAGES", format_count(arsenal["messages"]), t["title"]),
+        ("MAX STREAK", f"{arsenal['longest_streak']}d", t["title"]),
+    ]
+    col_w = 114
+    strip_start_x = width - 20 - len(stats) * col_w
+    stat_nodes: list[str] = []
+    for idx, (lbl, val, val_fill) in enumerate(stats):
+        sx = strip_start_x + idx * col_w
+        if idx > 0:
+            stat_nodes.append(
+                f'<line x1="{sx - 12}" y1="22" x2="{sx - 12}" y2="52" stroke="{t["divider"]}" stroke-width="1"/>'
+            )
+        stat_nodes.append(
+            f'<g transform="translate({sx}, 18)">'
+            f'<text x="0" y="12" fill="{t["subtle"]}" '
+            f'font-family="\'JetBrains Mono\',ui-monospace,Consolas,monospace" '
+            f'font-size="9.8" font-weight="700" letter-spacing="0.7">{lbl}</text>'
+            f'<text x="0" y="33" fill="{val_fill}" '
+            f'font-family="\'Segoe UI\',-apple-system,sans-serif" '
+            f'font-size="16" font-weight="700">{val}</text>'
+            f'</g>'
+        )
+
+    def render_column(
+        x0: int,
+        col_width: int,
+        header_lbl: str,
+        count_tag: str,
+        items: list[tuple[str, int, float]],
+        base_delay: int,
+    ) -> str:
+        nodes: list[str] = [
+            f'<text x="{x0}" y="80" fill="{t["subtle"]}" font-family="\'JetBrains Mono\',ui-monospace,Consolas,monospace" font-size="9.8" font-weight="700" letter-spacing="0.9">{header_lbl}</text>',
+            f'<text x="{x0 + col_width}" y="80" text-anchor="end" fill="{t["subtle"]}" font-family="\'JetBrains Mono\',ui-monospace,Consolas,monospace" font-size="9.5" font-weight="600">{count_tag}</text>',
+        ]
+
+        bar_y = 89
+        bar_h = 8
+        gap_w = 2.0
+        nodes.append(f'<rect x="{x0}" y="{bar_y}" width="{col_width}" height="{bar_h}" fill="{t["levels"][0]}"/>')
+
+        if items:
+            usable_w = col_width - gap_w * (len(items) - 1)
+            cur_x = float(x0)
+            for idx, (name, tok, pct) in enumerate(items):
+                seg_color = t["segments"][min(idx, len(t["segments"]) - 1)]
+                if idx == len(items) - 1:
+                    seg_w = max(2.0, (x0 + col_width) - cur_x)
+                else:
+                    seg_w = max(4.0, usable_w * (pct / 100.0))
+                    # Guard overflow
+                    if cur_x + seg_w > x0 + col_width - 4:
+                        seg_w = max(2.0, (x0 + col_width) - cur_x)
+                delay = base_delay + idx * 35
+                safe_name = html.escape(name)
+                nodes.append(
+                    f'<rect class="seg-grow" style="animation-delay:{delay}ms" x="{cur_x:.1f}" y="{bar_y}" width="{seg_w:.1f}" height="{bar_h}" fill="{seg_color}">'
+                    f'<title>{safe_name}: {format_tokens(tok)} ({pct:.1f}%)</title></rect>'
+                )
+                cur_x += seg_w + gap_w
+
+            row_y0 = 116
+            row_step = 17
+            for idx, (name, tok, pct) in enumerate(items):
+                ry = row_y0 + idx * row_step
+                seg_color = t["segments"][min(idx, len(t["segments"]) - 1)]
+                safe_name = html.escape(name)
+                name_fill = t["title"] if idx == 0 else (t["muted"] if name != "Others" else t["subtle"])
+                name_weight = "700" if idx == 0 else "600"
+                pct_fill = t["accent"] if idx == 0 else t["subtle"]
+                delay = base_delay + 50 + idx * 30
+                nodes.append(
+                    f'<g class="row-in" style="animation-delay:{delay}ms">'
+                    f'<rect x="{x0}" y="{ry - 7.5:.1f}" width="6.5" height="6.5" fill="{seg_color}"/>'
+                    f'<text x="{x0 + 13}" y="{ry:.1f}" fill="{name_fill}" font-family="\'JetBrains Mono\',ui-monospace,Consolas,monospace" font-size="11" font-weight="{name_weight}">{safe_name}</text>'
+                    f'<text x="{x0 + col_width - 54}" y="{ry:.1f}" text-anchor="end" fill="{t["muted"]}" font-family="\'JetBrains Mono\',ui-monospace,Consolas,monospace" font-size="10.5" font-weight="600">{format_tokens(tok)}</text>'
+                    f'<text x="{x0 + col_width}" y="{ry:.1f}" text-anchor="end" fill="{pct_fill}" font-family="\'JetBrains Mono\',ui-monospace,Consolas,monospace" font-size="10.5" font-weight="700">{pct:.1f}%</text>'
+                    f'</g>'
+                )
+        else:
+            nodes.append(
+                f'<text x="{x0}" y="122" fill="{t["subtle"]}" font-family="\'JetBrains Mono\',ui-monospace,Consolas,monospace" font-size="11">NO TELEMETRY DATA</text>'
+            )
+
+        return "".join(nodes)
+
+    left_col = render_column(20, 400, "TOP MODELS // BY TOKENS", f"{total_model_cnt} MODELS", top_models, base_delay=40)
+    right_col = render_column(460, 400, "ACTIVE CLIENTS // WORKFLOW", f"{total_client_cnt} TOOLS", top_clients, base_delay=80)
+
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" height="{height}" role="img" aria-label="AI Arsenal Model and Client Matrix">
+  <defs>
+    <style>
+      .ar-frame {{ stroke-dasharray: 100; stroke-dashoffset: 100; animation: arStroke 780ms cubic-bezier(0.16, 1, 0.3, 1) forwards; }}
+      .ar-bar {{ transform-box: fill-box; transform-origin: left center; animation: arScaleX 500ms cubic-bezier(0.16, 1, 0.3, 1) 100ms both; }}
+      .seg-grow {{ transform-box: fill-box; transform-origin: left center; animation: arSeg 520ms cubic-bezier(0.16, 1, 0.3, 1) both; }}
+      .row-in {{ animation: arRow 360ms cubic-bezier(0.16, 1, 0.3, 1) both; }}
+      @keyframes arStroke {{ to {{ stroke-dashoffset: 0; }} }}
+      @keyframes arScaleX {{ from {{ transform: scaleX(0); }} to {{ transform: scaleX(1); }} }}
+      @keyframes arSeg {{ from {{ transform: scaleX(0.18); opacity: 0.45; }} to {{ transform: scaleX(1); opacity: 1; }} }}
+      @keyframes arRow {{ from {{ opacity: 0.35; transform: translateX(-3px); }} to {{ opacity: 1; transform: translateX(0); }} }}
+      @media (prefers-reduced-motion: reduce) {{
+        .ar-frame {{ animation: none; stroke-dashoffset: 0; }}
+        .ar-bar, .seg-grow, .row-in {{ animation: none; opacity: 1; transform: none; }}
+      }}
+    </style>
+  </defs>
+
+  <polygon points="{svg_chamfer(width, height, tr=16, bl=12)}" fill="{t['bg']}" stroke="none"/>
+  <polygon class="ar-frame" pathLength="100" points="{svg_chamfer(width, height, tr=16, bl=12)}" fill="none" stroke="{t['border']}" stroke-width="1.1"/>
+  <rect class="ar-bar" x="0.5" y="0.5" width="110" height="2.2" fill="{t['accent']}"/>
+
+  <!-- Header Dossier Index -->
+  <rect x="20" y="20" width="38" height="16" fill="{t['accent']}"/>
+  <text x="39" y="31.5" text-anchor="middle" fill="{t['accent_inv']}" font-family="'JetBrains Mono',ui-monospace,Consolas,monospace" font-size="9.5" font-weight="700">04-B</text>
+  <text x="66" y="33" fill="{t['title']}" font-family="'Segoe UI',-apple-system,BlinkMacSystemFont,sans-serif" font-size="15.5" font-weight="700" letter-spacing="0.2">
+    AI Arsenal
+  </text>
+  <text x="20" y="52" fill="{t['subtle']}" font-family="'JetBrains Mono',ui-monospace,Consolas,monospace" font-size="10" font-weight="700" letter-spacing="0.9">
+    MODEL &amp; CLIENT MATRIX // ALL-TIME TELEMETRY
+  </text>
+
+  <!-- Right Telemetry Strip -->
+  {''.join(stat_nodes)}
+  <line x1="20" y1="62" x2="{width - 20}" y2="62" stroke="{t['divider']}" stroke-width="1"/>
+
+  <!-- Center Vertical Split + Crosshair -->
+  <line x1="{mid_x}" y1="62" x2="{mid_x}" y2="{height - 14}" stroke="{t['divider']}" stroke-width="1"/>
+  {crosshair(mid_x, 62, r=3.8, color=t['accent'], opacity="0.9")}
+
+  {left_col}
+  {right_col}
+</svg>
+'''
+
+
 def build_today_svg(
     daily: dict[dt.date, int],
     today: dt.date,
     theme_name: str,
 ) -> str:
-    """Arknights sharp chamfered Today's Tokens card (328x168)."""
+    """Arknights PRTS v4 chamfered Today's Tokens card (328x168) with stroke draw & progress sheen."""
     t = THEMES[theme_name]
     width = 328
     height = 168
@@ -373,34 +658,44 @@ def build_today_svg(
     fill_w = max(8.0, min(float(bar_w), bar_w * ratio)) if today_tokens > 0 else 0.0
     tip_x = bar_x + fill_w - 2.0
 
+    bar_clip_def = (
+        f'<clipPath id="tdBarClip"><rect x="{bar_x}" y="{bar_y}" width="{fill_w:.1f}" height="{bar_h}"/></clipPath>'
+        if fill_w > 0 else ""
+    )
     bar_fill_node = (
         f'<rect class="prog-bar" x="{bar_x}" y="{bar_y}" width="{fill_w:.1f}" height="{bar_h}" fill="{t["accent"]}"/>'
+        f'<g clip-path="url(#tdBarClip)"><rect class="bar-sheen" x="{bar_x - 42}" y="{bar_y}" width="42" height="{bar_h}" fill="{t["sheen"]}" fill-opacity="0.55"/></g>'
         f'<rect x="{tip_x:.1f}" y="{bar_y - 4}" width="2" height="{bar_h + 8}" fill="{t["title"]}"/>'
         if fill_w > 0 else ""
     )
 
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" height="{height}" role="img" aria-label="Today AI Token Usage">
   <defs>
+    {bar_clip_def}
     <style>
-      .sq-pulse {{ animation: tdPulse 3.2s ease-in-out infinite; }}
-      .prog-bar {{ transform-box: fill-box; transform-origin: left center; animation: tdBarIn 560ms cubic-bezier(0.16, 1, 0.3, 1) both; }}
-      @keyframes tdPulse {{
-        0%, 100% {{ opacity: 1; }}
-        50% {{ opacity: 0.32; }}
-      }}
-      @keyframes tdBarIn {{
-        from {{ transform: scaleX(0.06); opacity: 0.5; }}
-        to {{ transform: scaleX(1); opacity: 1; }}
+      .td-frame {{ stroke-dasharray: 100; stroke-dashoffset: 100; animation: tdStroke 740ms cubic-bezier(0.16, 1, 0.3, 1) forwards; }}
+      .sq-pulse {{ animation: tdPulse 3.0s ease-in-out infinite; }}
+      .prog-bar {{ transform-box: fill-box; transform-origin: left center; animation: tdBarIn 560ms cubic-bezier(0.16, 1, 0.3, 1) 140ms both; }}
+      .bar-sheen {{ animation: tdSheen 5.8s cubic-bezier(0.4, 0, 0.2, 1) infinite; }}
+      @keyframes tdStroke {{ to {{ stroke-dashoffset: 0; }} }}
+      @keyframes tdPulse {{ 0%, 100% {{ opacity: 1; }} 50% {{ opacity: 0.28; }} }}
+      @keyframes tdBarIn {{ from {{ transform: scaleX(0.06); opacity: 0.5; }} to {{ transform: scaleX(1); opacity: 1; }} }}
+      @keyframes tdSheen {{
+        0%, 68% {{ transform: translateX(0); opacity: 0; }}
+        72% {{ opacity: 1; }}
+        96% {{ transform: translateX(340px); opacity: 1; }}
+        100% {{ transform: translateX(340px); opacity: 0; }}
       }}
       @media (prefers-reduced-motion: reduce) {{
-        .sq-pulse {{ animation: none; }}
-        .prog-bar {{ animation: tdFadeOnly 160ms ease-out both; transform: none; }}
-        @keyframes tdFadeOnly {{ from {{ opacity: 0; }} to {{ opacity: 1; }} }}
+        .td-frame {{ animation: none; stroke-dashoffset: 0; }}
+        .sq-pulse, .bar-sheen {{ animation: none; opacity: 0; }}
+        .prog-bar {{ animation: none; opacity: 1; transform: none; }}
       }}
     </style>
   </defs>
 
-  <polygon points="{svg_chamfer(width, height, tr=14, bl=10)}" fill="{t['bg']}" stroke="{t['border']}" stroke-width="1.1"/>
+  <polygon points="{svg_chamfer(width, height, tr=14, bl=10)}" fill="{t['bg']}" stroke="none"/>
+  <polygon class="td-frame" pathLength="100" points="{svg_chamfer(width, height, tr=14, bl=10)}" fill="none" stroke="{t['border']}" stroke-width="1.1"/>
   <rect x="0.5" y="0.5" width="68" height="2.2" fill="{t['accent']}"/>
 
   <!-- Header -->
@@ -455,7 +750,7 @@ def build_7d_svg(
     today: dt.date,
     theme_name: str,
 ) -> str:
-    """Arknights sharp chamfered Last 7 Days bar chart (328x168, 90-deg bars, zero gridline overlap)."""
+    """Arknights PRTS v4 chamfered Last 7 Days bar chart (328x168) with stroke draw & peak pulse cap."""
     t = THEMES[theme_name]
     width = 328
     height = 168
@@ -489,10 +784,11 @@ def build_7d_svg(
     for idx, (day, val) in enumerate(zip(days, vals)):
         cx = chart_x + idx * slot_w + slot_w / 2.0
         bx = cx - bar_w / 2.0
+        is_peak = (max_val > 0 and val == max_val)
         if max_val > 0 and val > 0:
             bh = max(5.0, (val / max_val) * chart_h)
             lvl = level_for(val, thresholds)
-            fill = t["accent"] if val == max_val else t["levels"][max(2, lvl)]
+            fill = t["accent"] if is_peak else t["levels"][max(2, lvl)]
         else:
             bh = 3.0
             fill = t["levels"][0]
@@ -502,13 +798,17 @@ def build_7d_svg(
         day_lbl = "Today" if is_today else day.strftime("%m/%d")
         day_fill = t["accent"] if is_today else t["subtle"]
         val_lbl = format_tokens_compact(val) if val > 0 else "–"
-        val_fill = t["title"] if (is_today or (val == max_val and val > 0)) else t["muted"]
+        val_fill = t["title"] if (is_today or is_peak) else t["muted"]
 
-        delay_ms = idx * 42
+        delay_ms = 40 + idx * 32
         bar_nodes.append(
             f'<rect class="bar-rise" style="animation-delay:{delay_ms}ms" x="{bx:.1f}" y="{by:.1f}" width="{bar_w:.1f}" height="{bh:.1f}" fill="{fill}">'
             f'<title>{day.isoformat()}: {format_tokens(val)} tokens</title></rect>'
         )
+        if is_peak:
+            bar_nodes.append(
+                f'<rect class="peak-cap" x="{bx:.1f}" y="{by - 2.5:.1f}" width="{bar_w:.1f}" height="2" fill="{t["title"]}"/>'
+            )
         label_nodes.append(
             f'<text class="lbl-in" style="animation-delay:{delay_ms + 80}ms" x="{cx:.1f}" y="{by - 6:.1f}" text-anchor="middle" fill="{val_fill}" '
             f'stroke="{t["bg"]}" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke" '
@@ -521,30 +821,26 @@ def build_7d_svg(
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" height="{height}" role="img" aria-label="Last 7 Days AI Token Trend">
   <defs>
     <style>
-      .sq-pulse {{ animation: w7Pulse 3.2s ease-in-out infinite; }}
+      .w7-frame {{ stroke-dasharray: 100; stroke-dashoffset: 100; animation: w7Stroke 740ms cubic-bezier(0.16, 1, 0.3, 1) forwards; }}
+      .sq-pulse {{ animation: w7Pulse 3.0s ease-in-out infinite; }}
+      .peak-cap {{ animation: w7Pulse 2.6s ease-in-out infinite; }}
       .bar-rise {{ transform-box: fill-box; transform-origin: center bottom; animation: w7BarUp 500ms cubic-bezier(0.16, 1, 0.3, 1) both; }}
       .lbl-in {{ animation: w7Fade 360ms cubic-bezier(0.16, 1, 0.3, 1) both; }}
-      @keyframes w7Pulse {{
-        0%, 100% {{ opacity: 1; }}
-        50% {{ opacity: 0.32; }}
-      }}
-      @keyframes w7BarUp {{
-        from {{ transform: scaleY(0.05); opacity: 0.4; }}
-        to {{ transform: scaleY(1); opacity: 1; }}
-      }}
-      @keyframes w7Fade {{
-        from {{ opacity: 0; }}
-        to {{ opacity: 1; }}
-      }}
+      @keyframes w7Stroke {{ to {{ stroke-dashoffset: 0; }} }}
+      @keyframes w7Pulse {{ 0%, 100% {{ opacity: 1; }} 50% {{ opacity: 0.28; }} }}
+      @keyframes w7BarUp {{ from {{ transform: scaleY(0.18); opacity: 0.5; }} to {{ transform: scaleY(1); opacity: 1; }} }}
+      @keyframes w7Fade {{ from {{ opacity: 0.35; }} to {{ opacity: 1; }} }}
       @media (prefers-reduced-motion: reduce) {{
-        .sq-pulse {{ animation: none; }}
-        .bar-rise {{ animation: w7Fade 160ms ease-out both; transform: none; }}
-        .lbl-in {{ animation: w7Fade 160ms ease-out both; }}
+        .w7-frame {{ animation: none; stroke-dashoffset: 0; }}
+        .sq-pulse, .peak-cap {{ animation: none; opacity: 1; }}
+        .bar-rise {{ animation: none; opacity: 1; transform: none; }}
+        .lbl-in {{ animation: none; opacity: 1; }}
       }}
     </style>
   </defs>
 
-  <polygon points="{svg_chamfer(width, height, tr=14, bl=10)}" fill="{t['bg']}" stroke="{t['border']}" stroke-width="1.1"/>
+  <polygon points="{svg_chamfer(width, height, tr=14, bl=10)}" fill="{t['bg']}" stroke="none"/>
+  <polygon class="w7-frame" pathLength="100" points="{svg_chamfer(width, height, tr=14, bl=10)}" fill="none" stroke="{t['border']}" stroke-width="1.1"/>
   <rect x="{width - 82}" y="0.5" width="68" height="2.2" fill="{t['accent']}"/>
 
   <!-- Header -->
@@ -569,7 +865,7 @@ def build_7d_svg(
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Generate AI Token Activity SVG heatmaps and summary cards.")
+    parser = argparse.ArgumentParser(description="Generate AI Token Activity & Arsenal SVGs.")
     parser.add_argument("--out-dir", default="dist", help="Output directory for SVGs.")
     args = parser.parse_args()
 
@@ -581,6 +877,7 @@ def main() -> int:
 
     data = fetch_history(hub_url, secret)
     daily = parse_daily_map(data)
+    arsenal = parse_arsenal_data(data)
     summary = data.get("summary") if isinstance(data.get("summary"), dict) else None
     today = dt.datetime.now(TZ_CN).date()
 
@@ -591,6 +888,9 @@ def main() -> int:
         (out_dir / f"token-heatmap-{theme_name}.svg").write_text(
             build_svg(daily, today, theme_name, summary), encoding="utf-8"
         )
+        (out_dir / f"token-arsenal-{theme_name}.svg").write_text(
+            build_arsenal_svg(arsenal, theme_name), encoding="utf-8"
+        )
         (out_dir / f"token-today-{theme_name}.svg").write_text(
             build_today_svg(daily, today, theme_name), encoding="utf-8"
         )
@@ -598,7 +898,10 @@ def main() -> int:
             build_7d_svg(daily, today, theme_name), encoding="utf-8"
         )
 
-    print(f"Generated Arknights v3 dark & light heatmaps + today/7d cards in {out_dir} ({len(daily)} active days).")
+    print(
+        f"Generated Arknights PRTS v4 dark & light heatmaps + arsenal + today/7d cards in {out_dir} "
+        f"({len(daily)} active days, {len(arsenal['models'])} models, {len(arsenal['clients'])} clients)."
+    )
     return 0
 
 

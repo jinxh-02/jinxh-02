@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 36" width="880" height="36" role="img" aria-label="PRTS Terminal Status Ticker">
+  <defs>
+    <clipPath id="tk-clip-0"><rect class="tk-reveal tk-r0" x="126" y="0" width="640" height="36"/></clipPath><clipPath id="tk-clip-1"><rect class="tk-reveal tk-r1" x="126" y="0" width="640" height="36"/></clipPath><clipPath id="tk-clip-2"><rect class="tk-reveal tk-r2" x="126" y="0" width="640" height="36"/></clipPath><clipPath id="tk-clip-3"><rect class="tk-reveal tk-r3" x="126" y="0" width="640" height="36"/></clipPath>
+    <style>
+      .tk-frame { stroke-dasharray: 100; stroke-dashoffset: 100; animation: tkStroke 680ms cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+      .tk-caret { animation: tkCaret 0.95s steps(1, end) infinite; }
+      .tk-reveal { transform-box: fill-box; transform-origin: left center; transform: scaleX(0); }
+      .tk-txt { opacity: 0; }
+      .tk-idx { opacity: 0; }
+
+      /* 20s cycle = 5s per slot; negative -1.8s offset ensures slot 01 is crisp and readable at t=0 */
+      .tk-r0 { animation: tkMask 20s linear -1.8s infinite; }
+      .tk-r1 { animation: tkMask 20s linear 3.2s infinite; }
+      .tk-r2 { animation: tkMask 20s linear 8.2s infinite; }
+      .tk-r3 { animation: tkMask 20s linear 13.2s infinite; }
+
+      .tk-t0 { animation: tkFade 20s linear -1.8s infinite; }
+      .tk-t1 { animation: tkFade 20s linear 3.2s infinite; }
+      .tk-t2 { animation: tkFade 20s linear 8.2s infinite; }
+      .tk-t3 { animation: tkFade 20s linear 13.2s infinite; }
+
+      .tk-i0 { animation: tkSlot 20s linear -1.8s infinite; }
+      .tk-i1 { animation: tkSlot 20s linear 3.2s infinite; }
+      .tk-i2 { animation: tkSlot 20s linear 8.2s infinite; }
+      .tk-i3 { animation: tkSlot 20s linear 13.2s infinite; }
+
+      @keyframes tkStroke { to { stroke-dashoffset: 0; } }
+      @keyframes tkCaret { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0.15; } }
+      @keyframes tkMask {
+        0% { transform: scaleX(0); }
+        5.5% { transform: scaleX(1); }
+        23.5% { transform: scaleX(1); }
+        25% { transform: scaleX(0); }
+        100% { transform: scaleX(0); }
+      }
+      @keyframes tkFade {
+        0% { opacity: 0; }
+        1% { opacity: 1; }
+        21.5% { opacity: 1; }
+        24% { opacity: 0; }
+        100% { opacity: 0; }
+      }
+      @keyframes tkSlot {
+        0% { opacity: 0; }
+        1.5% { opacity: 1; }
+        23.5% { opacity: 1; }
+        25% { opacity: 0; }
+        100% { opacity: 0; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .tk-frame { animation: none; stroke-dashoffset: 0; }
+        .tk-caret { animation: none; opacity: 1; }
+        .tk-r0 { animation: none; transform: scaleX(1); }
+        .tk-t0, .tk-i0 { animation: none; opacity: 1; }
+        .tk-r1, .tk-r2, .tk-r3, .tk-t1, .tk-t2, .tk-t3, .tk-i1, .tk-i2, .tk-i3 { animation: none; opacity: 0; }
+      }
+    </style>
+  </defs>
+
+  <polygon points="0.5,0.5 870,0.5 879.5,10 879.5,35.5 8,35.5 0.5,28" fill="#131821" stroke="none"/>
+  <polygon class="tk-frame" pathLength="100" points="0.5,0.5 870,0.5 879.5,10 879.5,35.5 8,35.5 0.5,28" fill="none" stroke="#334155" stroke-width="1"/>
+  <rect x="0.5" y="0.5" width="3" height="27" fill="#7CE3EE"/>
+
+  <!-- Left PRTS Console Badge -->
+  <polygon points="12,9 92,9 96,13 96,27 12,27" fill="#132331" stroke="#7CE3EE" stroke-opacity="0.55" stroke-width="0.9"/>
+  <text x="54" y="21.2" text-anchor="middle" fill="#7CE3EE" font-family="'JetBrains Mono',ui-monospace,Consolas,monospace" font-size="9.5" font-weight="700" letter-spacing="0.8">SYS // LOG</text>
+  <text class="tk-caret" x="108" y="22.4" fill="#7CE3EE" font-family="'JetBrains Mono',ui-monospace,Consolas,monospace" font-size="12" font-weight="700">&gt;_</text>
+
+  <!-- Rotating Typewriter Lines -->
+  <g clip-path="url(#tk-clip-0)"><text class="tk-txt tk-t0" x="126" y="22.2" fill="#DCE5F0" font-family="'JetBrains Mono',ui-monospace,Consolas,monospace" font-size="11.5" font-weight="600" letter-spacing="0.2">Hardware Engineer (Medical &amp; Consumer) // Schematic, PCB &amp; Embedded</text></g><g clip-path="url(#tk-clip-1)"><text class="tk-txt tk-t1" x="126" y="22.2" fill="#DCE5F0" font-family="'JetBrains Mono',ui-monospace,Consolas,monospace" font-size="11.5" font-weight="600" letter-spacing="0.2">Tinkering with STM32, ESP32, Python, MATLAB &amp; 3D Printing</text></g><g clip-path="url(#tk-clip-2)"><text class="tk-txt tk-t2" x="126" y="22.2" fill="#DCE5F0" font-family="'JetBrains Mono',ui-monospace,Consolas,monospace" font-size="11.5" font-weight="600" letter-spacing="0.2">Exploring AI Image Generation, Visual Design &amp; Agent Workflows</text></g><g clip-path="url(#tk-clip-3)"><text class="tk-txt tk-t3" x="126" y="22.2" fill="#DCE5F0" font-family="'JetBrains Mono',ui-monospace,Consolas,monospace" font-size="11.5" font-weight="600" letter-spacing="0.2">Off-duty: Photography, Gaming, ACG &amp; Endless Curiosity</text></g>
+
+  <!-- Right Index & 4-Slot Indicator -->
+  <line x1="778" y1="9" x2="778" y2="27" stroke="#232D3D" stroke-width="1"/>
+  <text class="tk-idx tk-i0" x="822" y="22" text-anchor="end" fill="#9CB0C6" font-family="'JetBrains Mono',ui-monospace,Consolas,monospace" font-size="9.8" font-weight="700">01/04</text><text class="tk-idx tk-i1" x="822" y="22" text-anchor="end" fill="#9CB0C6" font-family="'JetBrains Mono',ui-monospace,Consolas,monospace" font-size="9.8" font-weight="700">02/04</text><text class="tk-idx tk-i2" x="822" y="22" text-anchor="end" fill="#9CB0C6" font-family="'JetBrains Mono',ui-monospace,Consolas,monospace" font-size="9.8" font-weight="700">03/04</text><text class="tk-idx tk-i3" x="822" y="22" text-anchor="end" fill="#9CB0C6" font-family="'JetBrains Mono',ui-monospace,Consolas,monospace" font-size="9.8" font-weight="700">04/04</text>
+  <rect x="832" y="15" width="5" height="6" fill="#232D3D"/><rect class="tk-idx tk-i0" x="832" y="15" width="5" height="6" fill="#7CE3EE"/><rect x="840" y="15" width="5" height="6" fill="#232D3D"/><rect class="tk-idx tk-i1" x="840" y="15" width="5" height="6" fill="#7CE3EE"/><rect x="848" y="15" width="5" height="6" fill="#232D3D"/><rect class="tk-idx tk-i2" x="848" y="15" width="5" height="6" fill="#7CE3EE"/><rect x="856" y="15" width="5" height="6" fill="#232D3D"/><rect class="tk-idx tk-i3" x="856" y="15" width="5" height="6" fill="#7CE3EE"/>
+</svg>

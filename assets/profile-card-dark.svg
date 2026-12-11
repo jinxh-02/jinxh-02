@@ -1,25 +1,33 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 142" width="880" height="142" role="img" aria-label="jinxh-02 Profile Dossier">
   <defs>
+    <clipPath id="pd-slash"><rect x="762.0" y="14.0" width="44.0" height="10.0"/></clipPath>
     <style>
-      .sq-pulse { animation: sqBlink 3.2s ease-in-out infinite; }
-      @keyframes sqBlink {
-        0%, 100% { opacity: 1; }
-        50% { opacity: 0.32; }
-      }
+      .frame-draw { stroke-dasharray: 100; stroke-dashoffset: 100; animation: pdStroke 780ms cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+      .bar-expand { transform-box: fill-box; transform-origin: left center; animation: pdScaleX 520ms cubic-bezier(0.16, 1, 0.3, 1) 120ms both; }
+      .cell-in { animation: pdFadeUp 420ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+      .sq-pulse { animation: sqBlink 3.0s ease-in-out infinite; }
+      .slash-flow { animation: slashMove 1.8s linear infinite; }
+      @keyframes pdStroke { to { stroke-dashoffset: 0; } }
+      @keyframes pdScaleX { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+      @keyframes pdFadeUp { from { opacity: 0.35; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
+      @keyframes sqBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.28; } }
+      @keyframes slashMove { from { transform: translateX(0); } to { transform: translateX(6px); } }
       @media (prefers-reduced-motion: reduce) {
-        .sq-pulse { animation: none; }
+        .frame-draw { animation: none; stroke-dashoffset: 0; }
+        .bar-expand, .cell-in { animation: none; opacity: 1; transform: none; }
+        .sq-pulse, .slash-flow { animation: none; }
       }
     </style>
   </defs>
 
-  <polygon points="0.5,0.5 864,0.5 879.5,16 879.5,141.5 12,141.5 0.5,130" fill="#0F131A" stroke="#334155" stroke-width="1.1"/>
-  <rect x="0.5" y="0.5" width="96" height="2.2" fill="#7CE3EE"/>
+  <polygon points="0.5,0.5 864,0.5 879.5,16 879.5,141.5 12,141.5 0.5,130" fill="#0F131A" stroke="none"/>
+  <polygon class="frame-draw" pathLength="100" points="0.5,0.5 864,0.5 879.5,16 879.5,141.5 12,141.5 0.5,130" fill="none" stroke="#334155" stroke-width="1.1"/>
+  <rect class="bar-expand" x="0.5" y="0.5" width="96" height="2.2" fill="#7CE3EE"/>
 
   <!-- Header Dossier Strip -->
-  <rect x="18" y="12" width="24" height="16" fill="#7CE3EE"/>
-  <text x="30" y="23.5" text-anchor="middle" fill="#0C1219" font-family="'JetBrains Mono',ui-monospace,Consolas,monospace" font-size="10" font-weight="700">01</text>
-  <text x="50" y="23.5" fill="#F4F8FC" font-family="'JetBrains Mono',ui-monospace,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1.2">PROFILE_DOSSIER // JINXH-02</text>
-  <line x1="764.0" y1="23.0" x2="772.0" y2="15.0" stroke="#7CE3EE" stroke-opacity="0.6" stroke-width="1.2"/><line x1="770.0" y1="23.0" x2="778.0" y2="15.0" stroke="#7CE3EE" stroke-opacity="0.6" stroke-width="1.2"/><line x1="776.0" y1="23.0" x2="784.0" y2="15.0" stroke="#7CE3EE" stroke-opacity="0.6" stroke-width="1.2"/><line x1="782.0" y1="23.0" x2="790.0" y2="15.0" stroke="#7CE3EE" stroke-opacity="0.6" stroke-width="1.2"/><line x1="788.0" y1="23.0" x2="796.0" y2="15.0" stroke="#7CE3EE" stroke-opacity="0.6" stroke-width="1.2"/><line x1="794.0" y1="23.0" x2="802.0" y2="15.0" stroke="#7CE3EE" stroke-opacity="0.6" stroke-width="1.2"/>
+  <rect x="18" y="16" width="6" height="8" fill="#7CE3EE"/>
+  <text x="32" y="23.5" fill="#F4F8FC" font-family="'JetBrains Mono',ui-monospace,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1.2">PROFILE_DOSSIER // JINXH-02</text>
+  <g clip-path="url(#pd-slash)"><g class="slash-flow"><line x1="750.0" y1="23.0" x2="758.0" y2="15.0" stroke="#7CE3EE" stroke-opacity="0.62" stroke-width="1.2"/><line x1="756.0" y1="23.0" x2="764.0" y2="15.0" stroke="#7CE3EE" stroke-opacity="0.62" stroke-width="1.2"/><line x1="762.0" y1="23.0" x2="770.0" y2="15.0" stroke="#7CE3EE" stroke-opacity="0.62" stroke-width="1.2"/><line x1="768.0" y1="23.0" x2="776.0" y2="15.0" stroke="#7CE3EE" stroke-opacity="0.62" stroke-width="1.2"/><line x1="774.0" y1="23.0" x2="782.0" y2="15.0" stroke="#7CE3EE" stroke-opacity="0.62" stroke-width="1.2"/><line x1="780.0" y1="23.0" x2="788.0" y2="15.0" stroke="#7CE3EE" stroke-opacity="0.62" stroke-width="1.2"/><line x1="786.0" y1="23.0" x2="794.0" y2="15.0" stroke="#7CE3EE" stroke-opacity="0.62" stroke-width="1.2"/><line x1="792.0" y1="23.0" x2="800.0" y2="15.0" stroke="#7CE3EE" stroke-opacity="0.62" stroke-width="1.2"/><line x1="798.0" y1="23.0" x2="806.0" y2="15.0" stroke="#7CE3EE" stroke-opacity="0.62" stroke-width="1.2"/><line x1="804.0" y1="23.0" x2="812.0" y2="15.0" stroke="#7CE3EE" stroke-opacity="0.62" stroke-width="1.2"/></g></g>
   <text x="848" y="23.5" text-anchor="end" fill="#9CB0C6" font-family="'JetBrains Mono',ui-monospace,Consolas,monospace" font-size="10" font-weight="600">ACTIVE</text>
   <rect class="sq-pulse" x="854" y="16.5" width="6" height="6" fill="#7CE3EE"/>
   <line x1="18" y1="36" x2="862" y2="36" stroke="#232D3D" stroke-width="1"/>
@@ -29,20 +37,28 @@
   <line x1="468" y1="44" x2="468" y2="130" stroke="#232D3D" stroke-width="1"/>
   <line x1="464.0" y1="88.0" x2="472.0" y2="88.0" stroke="#7CE3EE" stroke-opacity="0.9" stroke-width="1"/><line x1="468.0" y1="84.0" x2="468.0" y2="92.0" stroke="#7CE3EE" stroke-opacity="0.9" stroke-width="1"/>
 
-  <g transform="translate(22, 47)">
-    <text x="0" y="10" fill="#7CE3EE" font-family="'JetBrains Mono',ui-monospace,Consolas,monospace" font-size="10" font-weight="700" letter-spacing="0.9">ROLE</text>
-    <text x="0" y="30" fill="#F4F8FC" font-family="'Segoe UI','Microsoft YaHei',-apple-system,sans-serif" font-size="13.5" font-weight="600">Hardware Engineer · 医疗电子 &amp; 消费电子</text>
+  <g class="cell-in" style="animation-delay:40ms">
+    <g transform="translate(22, 47)">
+      <text x="0" y="10" fill="#7CE3EE" font-family="'JetBrains Mono',ui-monospace,Consolas,monospace" font-size="10" font-weight="700" letter-spacing="0.9">ROLE</text>
+      <text x="0" y="30" fill="#F4F8FC" font-family="'Segoe UI','Microsoft YaHei',-apple-system,sans-serif" font-size="13.5" font-weight="600">Hardware Engineer · 医疗电子 &amp; 消费电子</text>
+    </g>
   </g>
-  <g transform="translate(490, 47)">
-    <text x="0" y="10" fill="#9CB0C6" font-family="'JetBrains Mono',ui-monospace,Consolas,monospace" font-size="10" font-weight="700" letter-spacing="0.9">OFFLINE</text>
-    <text x="0" y="30" fill="#F4F8FC" font-family="'Segoe UI','Microsoft YaHei',-apple-system,sans-serif" font-size="13.5" font-weight="600">Photography · Gaming · ACG</text>
+  <g class="cell-in" style="animation-delay:90ms">
+    <g transform="translate(490, 47)">
+      <text x="0" y="10" fill="#9CB0C6" font-family="'JetBrains Mono',ui-monospace,Consolas,monospace" font-size="10" font-weight="700" letter-spacing="0.9">OFFLINE</text>
+      <text x="0" y="30" fill="#F4F8FC" font-family="'Segoe UI','Microsoft YaHei',-apple-system,sans-serif" font-size="13.5" font-weight="600">Photography · Gaming · ACG</text>
+    </g>
   </g>
-  <g transform="translate(22, 98)">
-    <text x="0" y="10" fill="#9CB0C6" font-family="'JetBrains Mono',ui-monospace,Consolas,monospace" font-size="10" font-weight="700" letter-spacing="0.9">HARDWARE &amp; EDA</text>
-    <text x="0" y="30" fill="#F4F8FC" font-family="'Segoe UI','Microsoft YaHei',-apple-system,sans-serif" font-size="13.5" font-weight="600">STM32 · ESP32 · Cadence · PADS · KiCad · JLCEDA</text>
+  <g class="cell-in" style="animation-delay:140ms">
+    <g transform="translate(22, 98)">
+      <text x="0" y="10" fill="#9CB0C6" font-family="'JetBrains Mono',ui-monospace,Consolas,monospace" font-size="10" font-weight="700" letter-spacing="0.9">HARDWARE &amp; EDA</text>
+      <text x="0" y="30" fill="#F4F8FC" font-family="'Segoe UI','Microsoft YaHei',-apple-system,sans-serif" font-size="13.5" font-weight="600">STM32 · ESP32 · Cadence · PADS · KiCad · JLCEDA</text>
+    </g>
   </g>
-  <g transform="translate(490, 98)">
-    <text x="0" y="10" fill="#9CB0C6" font-family="'JetBrains Mono',ui-monospace,Consolas,monospace" font-size="10" font-weight="700" letter-spacing="0.9">SOFTWARE &amp; AI</text>
-    <text x="0" y="30" fill="#F4F8FC" font-family="'Segoe UI','Microsoft YaHei',-apple-system,sans-serif" font-size="13.5" font-weight="600">C · Python · MATLAB · Data Analysis · AI &amp; 3D Print</text>
+  <g class="cell-in" style="animation-delay:190ms">
+    <g transform="translate(490, 98)">
+      <text x="0" y="10" fill="#9CB0C6" font-family="'JetBrains Mono',ui-monospace,Consolas,monospace" font-size="10" font-weight="700" letter-spacing="0.9">SOFTWARE &amp; AI</text>
+      <text x="0" y="30" fill="#F4F8FC" font-family="'Segoe UI','Microsoft YaHei',-apple-system,sans-serif" font-size="13.5" font-weight="600">C · Python · MATLAB · Data Analysis · AI &amp; 3D Print</text>
+    </g>
   </g>
 </svg>

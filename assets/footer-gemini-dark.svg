@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 44" width="880" height="44" role="img" aria-label="Built with curiosity and an endless love for Gemini">
+  <defs>
+    <clipPath id="ftClip">
+      <polygon points="210,6 670,6 680,16 670,38 210,38 200,28 200,16"/>
+    </clipPath>
+    <linearGradient id="ftSheen-dark" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#7CE3EE" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#7CE3EE" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#F0A8D0" stop-opacity="0"/>
+    </linearGradient>
+    <style>
+      .ft-frame { stroke-dasharray: 100; stroke-dashoffset: 100; animation: ftStroke 800ms cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+      .ft-sheen { animation: ftSweep 6.8s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+      .star-a { transform-box: fill-box; transform-origin: center; animation: starPulse 3.6s ease-in-out infinite; }
+      .star-b { transform-box: fill-box; transform-origin: center; animation: starPulse 3.6s ease-in-out 1.8s infinite; }
+      @keyframes ftStroke { to { stroke-dashoffset: 0; } }
+      @keyframes ftSweep {
+        0%, 62% { transform: translateX(-140px); opacity: 0; }
+        68% { opacity: 1; }
+        96% { transform: translateX(620px); opacity: 1; }
+        100% { transform: translateX(620px); opacity: 0; }
+      }
+      @keyframes starPulse {
+        0%, 100% { opacity: 0.98; transform: scale(1); }
+        50% { opacity: 0.48; transform: scale(0.84); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .ft-frame { animation: none; stroke-dashoffset: 0; }
+        .ft-sheen, .star-a, .star-b { animation: none; opacity: 0.9; transform: none; }
+      }
+    </style>
+  </defs>
+
+  <!-- Symmetrical Hairline Rails -->
+  <line x1="20" y1="22.0" x2="186" y2="22.0" stroke="#232D3D" stroke-width="1"/>
+  <line x1="156" y1="22.0" x2="186" y2="22.0" stroke="#7CE3EE" stroke-opacity="0.65" stroke-width="1.2"/>
+  <line x1="694" y1="22.0" x2="860" y2="22.0" stroke="#232D3D" stroke-width="1"/>
+  <line x1="694" y1="22.0" x2="724" y2="22.0" stroke="#F0A8D0" stroke-opacity="0.65" stroke-width="1.2"/>
+  <line x1="189.4" y1="22.0" x2="194.6" y2="22.0" stroke="#7CE3EE" stroke-opacity="0.8" stroke-width="1"/><line x1="192.0" y1="19.4" x2="192.0" y2="24.6" stroke="#7CE3EE" stroke-opacity="0.8" stroke-width="1"/>
+  <line x1="685.4" y1="22.0" x2="690.6" y2="22.0" stroke="#F0A8D0" stroke-opacity="0.8" stroke-width="1"/><line x1="688.0" y1="19.4" x2="688.0" y2="24.6" stroke="#F0A8D0" stroke-opacity="0.8" stroke-width="1"/>
+
+  <!-- Chamfered Signature Plaque -->
+  <polygon points="210,6 670,6 680,16 670,38 210,38 200,28 200,16" fill="#0F131A" stroke="none"/>
+  <g clip-path="url(#ftClip)">
+    <rect class="ft-sheen" x="200" y="6" width="140" height="32" fill="url(#ftSheen-dark)"/>
+  </g>
+  <polygon class="ft-frame" pathLength="100" points="210,6 670,6 680,16 670,38 210,38 200,28 200,16" fill="none" stroke="#334155" stroke-width="1"/>
+
+  <polygon class="star-a" points="228.00,15.80 229.80,20.20 234.20,22.00 229.80,23.80 228.00,28.20 226.20,23.80 221.80,22.00 226.20,20.20" fill="#7CE3EE"/>
+  <text x="440.0" y="25.8" text-anchor="middle" fill="#DCE5F0" font-family="'Segoe UI',-apple-system,BlinkMacSystemFont,sans-serif" font-size="12" font-weight="600" letter-spacing="0.45">
+    Built with curiosity and an endless love for <tspan fill="#7CE3EE" font-weight="700">Gemini</tspan>
+  </text>
+  <polygon class="star-b" points="652.00,15.80 653.80,20.20 658.20,22.00 653.80,23.80 652.00,28.20 650.20,23.80 645.80,22.00 650.20,20.20" fill="#F0A8D0"/>
+</svg>

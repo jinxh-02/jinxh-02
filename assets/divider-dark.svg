@@ -1,9 +1,39 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 16" width="880" height="16" role="presentation">
+  <defs>
+    <clipPath id="div-slash"><rect x="419.0" y="3.5" width="45.5" height="9.0"/></clipPath>
+    <linearGradient id="scanGrad-dark" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#7CE3EE" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#7CE3EE" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#7CE3EE" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="beamClip">
+      <rect x="0" y="6" width="394" height="4"/>
+      <rect x="486" y="6" width="394" height="4"/>
+    </clipPath>
+    <style>
+      .scan-beam { animation: divScan 6.4s cubic-bezier(0.25, 0.1, 0.25, 1) infinite; }
+      .div-slash-flow { animation: divSlash 2.2s linear infinite; }
+      @keyframes divScan {
+        0%, 66% { transform: translateX(-110px); opacity: 0; }
+        70% { opacity: 1; }
+        96% { transform: translateX(920px); opacity: 1; }
+        100% { transform: translateX(920px); opacity: 0; }
+      }
+      @keyframes divSlash { from { transform: translateX(0); } to { transform: translateX(5.5px); } }
+      @media (prefers-reduced-motion: reduce) {
+        .scan-beam, .div-slash-flow { animation: none; opacity: 0; }
+      }
+    </style>
+  </defs>
+
   <line x1="0" y1="8" x2="394" y2="8" stroke="#232D3D" stroke-width="1"/>
   <line x1="486" y1="8" x2="880" y2="8" stroke="#232D3D" stroke-width="1"/>
   <line x1="360" y1="8" x2="394" y2="8" stroke="#7CE3EE" stroke-opacity="0.72" stroke-width="1.2"/>
   <line x1="486" y1="8" x2="520" y2="8" stroke="#7CE3EE" stroke-opacity="0.72" stroke-width="1.2"/>
+  <g clip-path="url(#beamClip)">
+    <rect class="scan-beam" x="0" y="7" width="96" height="2" fill="url(#scanGrad-dark)"/>
+  </g>
   <line x1="402.8" y1="8.0" x2="409.2" y2="8.0" stroke="#7CE3EE" stroke-opacity="0.9" stroke-width="1"/><line x1="406.0" y1="4.8" x2="406.0" y2="11.2" stroke="#7CE3EE" stroke-opacity="0.9" stroke-width="1"/>
-  <line x1="420.0" y1="11.5" x2="427.0" y2="4.5" stroke="#9CB0C6" stroke-opacity="0.65" stroke-width="1.2"/><line x1="425.5" y1="11.5" x2="432.5" y2="4.5" stroke="#9CB0C6" stroke-opacity="0.65" stroke-width="1.2"/><line x1="431.0" y1="11.5" x2="438.0" y2="4.5" stroke="#9CB0C6" stroke-opacity="0.65" stroke-width="1.2"/><line x1="436.5" y1="11.5" x2="443.5" y2="4.5" stroke="#9CB0C6" stroke-opacity="0.65" stroke-width="1.2"/><line x1="442.0" y1="11.5" x2="449.0" y2="4.5" stroke="#9CB0C6" stroke-opacity="0.65" stroke-width="1.2"/><line x1="447.5" y1="11.5" x2="454.5" y2="4.5" stroke="#9CB0C6" stroke-opacity="0.65" stroke-width="1.2"/><line x1="453.0" y1="11.5" x2="460.0" y2="4.5" stroke="#9CB0C6" stroke-opacity="0.65" stroke-width="1.2"/>
+  <g clip-path="url(#div-slash)"><g class="div-slash-flow"><line x1="408.0" y1="11.5" x2="415.0" y2="4.5" stroke="#9CB0C6" stroke-opacity="0.68" stroke-width="1.2"/><line x1="413.5" y1="11.5" x2="420.5" y2="4.5" stroke="#9CB0C6" stroke-opacity="0.68" stroke-width="1.2"/><line x1="419.0" y1="11.5" x2="426.0" y2="4.5" stroke="#9CB0C6" stroke-opacity="0.68" stroke-width="1.2"/><line x1="424.5" y1="11.5" x2="431.5" y2="4.5" stroke="#9CB0C6" stroke-opacity="0.68" stroke-width="1.2"/><line x1="430.0" y1="11.5" x2="437.0" y2="4.5" stroke="#9CB0C6" stroke-opacity="0.68" stroke-width="1.2"/><line x1="435.5" y1="11.5" x2="442.5" y2="4.5" stroke="#9CB0C6" stroke-opacity="0.68" stroke-width="1.2"/><line x1="441.0" y1="11.5" x2="448.0" y2="4.5" stroke="#9CB0C6" stroke-opacity="0.68" stroke-width="1.2"/><line x1="446.5" y1="11.5" x2="453.5" y2="4.5" stroke="#9CB0C6" stroke-opacity="0.68" stroke-width="1.2"/><line x1="452.0" y1="11.5" x2="459.0" y2="4.5" stroke="#9CB0C6" stroke-opacity="0.68" stroke-width="1.2"/><line x1="457.5" y1="11.5" x2="464.5" y2="4.5" stroke="#9CB0C6" stroke-opacity="0.68" stroke-width="1.2"/><line x1="463.0" y1="11.5" x2="470.0" y2="4.5" stroke="#9CB0C6" stroke-opacity="0.68" stroke-width="1.2"/></g></g>
   <line x1="470.8" y1="8.0" x2="477.2" y2="8.0" stroke="#7CE3EE" stroke-opacity="0.9" stroke-width="1"/><line x1="474.0" y1="4.8" x2="474.0" y2="11.2" stroke="#7CE3EE" stroke-opacity="0.9" stroke-width="1"/>
 </svg>
