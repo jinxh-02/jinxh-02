@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 328 168" width="328" height="168" role="img" aria-label="Last 7 Days AI Token Trend">
+  <defs>
+    <style>
+      .w7-frame { stroke-dasharray: 100; stroke-dashoffset: 100; animation: w7Stroke 740ms cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+      .sq-pulse { animation: w7Pulse 3.0s ease-in-out infinite; }
+      .peak-cap { animation: w7Pulse 2.6s ease-in-out infinite; }
+      .bar-rise { transform-box: fill-box; transform-origin: center bottom; animation: w7BarUp 500ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+      .lbl-in { animation: w7Fade 360ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+      @keyframes w7Stroke { to { stroke-dashoffset: 0; } }
+      @keyframes w7Pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.28; } }
+      @keyframes w7BarUp { from { transform: scaleY(0.18); opacity: 0.5; } to { transform: scaleY(1); opacity: 1; } }
+      @keyframes w7Fade { from { opacity: 0.35; } to { opacity: 1; } }
+      @media (prefers-reduced-motion: reduce) {
+        .w7-frame { animation: none; stroke-dashoffset: 0; }
+        .sq-pulse, .peak-cap { animation: none; opacity: 1; }
+        .bar-rise { animation: none; opacity: 1; transform: none; }
+        .lbl-in { animation: none; opacity: 1; }
+      }
+    </style>
+  </defs>
+
+  <polygon points="0.5,0.5 314,0.5 327.5,14 327.5,167.5 10,167.5 0.5,158" fill="#F7F9FC" stroke="none"/>
+  <polygon class="w7-frame" pathLength="100" points="0.5,0.5 314,0.5 327.5,14 327.5,167.5 10,167.5 0.5,158" fill="none" stroke="#CBD5E1" stroke-width="1.1"/>
+  <rect x="246" y="0.5" width="68" height="2.2" fill="#1E40AF"/>
+
+  <!-- Header -->
+  <rect class="sq-pulse" x="18" y="18" width="6" height="6" fill="#1E40AF"/>
+  <text x="30" y="25" fill="#0F172A" font-family="'Segoe UI',-apple-system,sans-serif" font-size="14" font-weight="700" letter-spacing="0.2">
+    Last 7 Days
+  </text>
+  <text x="308" y="25.5" text-anchor="end" fill="#1E40AF" font-family="'Segoe UI',-apple-system,sans-serif" font-size="16" font-weight="700">
+    2.46B
+  </text>
+  <line x1="18" y1="35" x2="310" y2="35" stroke="#DCE4EE" stroke-width="1"/>
+
+  <!-- Baseline & Average Guide -->
+  <line x1="18" y1="136.5" x2="310" y2="136.5" stroke="#CBD5E1" stroke-width="1"/>
+  <line x1="18" y1="112.6" x2="310" y2="112.6" stroke="#475569" stroke-opacity="0.35" stroke-width="1" stroke-dasharray="3 3"/>
+
+  <!-- Sharp 90-Degree Bars & Halo-Protected Labels -->
+  <rect class="bar-rise" style="animation-delay:40ms" x="27.9" y="130.6" width="22.0" height="5.4" fill="#7CE3EE"><title>2026-12-06: 80.3M tokens</title></rect><rect class="bar-rise" style="animation-delay:72ms" x="69.6" y="84.0" width="22.0" height="52.0" fill="#1E40AF"><title>2026-12-07: 779.7M tokens</title></rect><rect class="bar-rise" style="animation-delay:104ms" x="111.3" y="58.0" width="22.0" height="78.0" fill="#1E40AF"><title>2026-12-08: 1.17B tokens</title></rect><rect class="peak-cap" x="111.3" y="55.5" width="22.0" height="2" fill="#0F172A"/><rect class="bar-rise" style="animation-delay:136ms" x="153.0" y="131.0" width="22.0" height="5.0" fill="#7CE3EE"><title>2026-12-09: 8.0M tokens</title></rect><rect class="bar-rise" style="animation-delay:168ms" x="194.7" y="131.0" width="22.0" height="5.0" fill="#7CE3EE"><title>2026-12-10: 50.8M tokens</title></rect><rect class="bar-rise" style="animation-delay:200ms" x="236.4" y="113.4" width="22.0" height="22.6" fill="#2563EB"><title>2026-12-11: 339.1M tokens</title></rect><rect class="bar-rise" style="animation-delay:232ms" x="278.1" y="131.0" width="22.0" height="5.0" fill="#7CE3EE"><title>2026-12-12: 33.8M tokens</title></rect>
+  <text class="lbl-in" style="animation-delay:120ms" x="38.9" y="124.6" text-anchor="middle" fill="#1E293B" stroke="#F7F9FC" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke" font-family="'JetBrains Mono',ui-monospace,Consolas,monospace" font-size="10" font-weight="600">80.3M</text><text x="38.9" y="153.0" text-anchor="middle" fill="#475569" font-family="'JetBrains Mono',ui-monospace,Consolas,monospace" font-size="10" font-weight="600">12/06</text><text class="lbl-in" style="animation-delay:152ms" x="80.6" y="78.0" text-anchor="middle" fill="#1E293B" stroke="#F7F9FC" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke" font-family="'JetBrains Mono',ui-monospace,Consolas,monospace" font-size="10" font-weight="600">780M</text><text x="80.6" y="153.0" text-anchor="middle" fill="#475569" font-family="'JetBrains Mono',ui-monospace,Consolas,monospace" font-size="10" font-weight="600">12/07</text><text class="lbl-in" style="animation-delay:184ms" x="122.3" y="52.0" text-anchor="middle" fill="#0F172A" stroke="#F7F9FC" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke" font-family="'JetBrains Mono',ui-monospace,Consolas,monospace" font-size="10" font-weight="600">1.2B</text><text x="122.3" y="153.0" text-anchor="middle" fill="#475569" font-family="'JetBrains Mono',ui-monospace,Consolas,monospace" font-size="10" font-weight="600">12/08</text><text class="lbl-in" style="animation-delay:216ms" x="164.0" y="125.0" text-anchor="middle" fill="#1E293B" stroke="#F7F9FC" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke" font-family="'JetBrains Mono',ui-monospace,Consolas,monospace" font-size="10" font-weight="600">8.0M</text><text x="164.0" y="153.0" text-anchor="middle" fill="#475569" font-family="'JetBrains Mono',ui-monospace,Consolas,monospace" font-size="10" font-weight="600">12/09</text><text class="lbl-in" style="animation-delay:248ms" x="205.7" y="125.0" text-anchor="middle" fill="#1E293B" stroke="#F7F9FC" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke" font-family="'JetBrains Mono',ui-monospace,Consolas,monospace" font-size="10" font-weight="600">50.8M</text><text x="205.7" y="153.0" text-anchor="middle" fill="#475569" font-family="'JetBrains Mono',ui-monospace,Consolas,monospace" font-size="10" font-weight="600">12/10</text><text class="lbl-in" style="animation-delay:280ms" x="247.4" y="107.4" text-anchor="middle" fill="#1E293B" stroke="#F7F9FC" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke" font-family="'JetBrains Mono',ui-monospace,Consolas,monospace" font-size="10" font-weight="600">339M</text><text x="247.4" y="153.0" text-anchor="middle" fill="#475569" font-family="'JetBrains Mono',ui-monospace,Consolas,monospace" font-size="10" font-weight="600">12/11</text><text class="lbl-in" style="animation-delay:312ms" x="289.1" y="125.0" text-anchor="middle" fill="#0F172A" stroke="#F7F9FC" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke" font-family="'JetBrains Mono',ui-monospace,Consolas,monospace" font-size="10" font-weight="600">33.8M</text><text x="289.1" y="153.0" text-anchor="middle" fill="#1E40AF" font-family="'JetBrains Mono',ui-monospace,Consolas,monospace" font-size="10" font-weight="700">Today</text>
+</svg>
